@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><script>(function(){
+function slug(s){
+  try{return s.trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu,'').replace(/\s+/g,'-');}
+  catch(e){return s.trim().toLowerCase().replace(/[^a-z0-9\s_-]/g,'').replace(/\s+/g,'-');}
+}
+function findHashTarget(hash){
+  if(!hash||hash==='#')return null;
+  var raw=hash.charAt(0)==='#'?hash.slice(1):hash;
+  var dec=raw;
+  try{dec=decodeURIComponent(raw);}catch(e){}
+  var el=document.getElementById(raw)||document.getElementById(dec);
+  if(el)return el;
+  try{
+    if(typeof CSS!=='undefined'&&CSS.escape){
+      el=document.querySelector('[name="'+CSS.escape(raw)+'"]')||
+         document.querySelector('[name="'+CSS.escape(dec)+'"]');
+    }else{
+      var named=document.getElementsByName(raw);
+      if(named&&named.length>0)return named[0];
+    }
+  }catch(e){}
+  if(el)return el;
+  var targetSlug=slug(dec);
+  if(targetSlug){
+    var headings=document.querySelectorAll('h1,h2,h3,h4,h5,h6');
+    for(var i=0;i<headings.length;i++){
+      if(slug(headings[i].textContent||'')===targetSlug)return headings[i];
+    }
+  }
+  return null;
+}
+function getInPageHash(a,href){
+  if(href.charAt(0)==='#')return href;
+  try{
+    var u=new URL(href,window.location.href);
+    if(u.hash&&u.origin===window.location.origin&&u.pathname===window.location.pathname){
+      return u.hash;
+    }
+  }catch(e){}
+  return null;
+}
+function findAnchor(target){
+  var el=target instanceof Element?target:(target&&target.parentElement?target.parentElement:null);
+  return el&&typeof el.closest==='function'?el.closest('a'):null;
+}
+function configureAnchor(a){
+  var href=a.getAttribute('href');
+  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
+  if(getInPageHash(a,href)!==null)return;
+  var t=a.getAttribute('target');
+  if(!t||t.toLowerCase()!=='_blank'){a.setAttribute('target','_blank');}
+  if(!a.getAttribute('rel')){a.setAttribute('rel','noopener noreferrer');}
+}
+function configureAllAnchors(){
+  var anchors=document.querySelectorAll('a[href]');
+  for(var i=0;i<anchors.length;i++){configureAnchor(anchors[i]);}
+}
+if(document.readyState==='loading'){
+  document.addEventListener('DOMContentLoaded',configureAllAnchors,{once:true});
+}else{
+  configureAllAnchors();
+}
+document.addEventListener('click',function(event){
+  var a=findAnchor(event.target);
+  if(a)configureAnchor(a);
+},{capture:true});
+document.addEventListener('click',function(event){
+  if(event.defaultPrevented)return;
+  var a=findAnchor(event.target);
+  if(!a)return;
+  var href=a.getAttribute('href');
+  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
+  var hash=getInPageHash(a,href);
+  if(hash===null)return;
+  event.preventDefault();
+  if(hash==='#'){window.scrollTo({top:0,behavior:'smooth'});return;}
+  var targetEl=findHashTarget(hash);
+  if(targetEl){targetEl.scrollIntoView({behavior:'smooth',block:'start'});}
+});
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>京阪自由行行李必帶提醒器</title>
+
+  <!-- PWA / 手機桌面 App 全螢幕設定 -->
+  <meta name="theme-color" content="#102A43">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="京阪行李App">
+  <meta name="mobile-web-app-capable" content="yes">
+
+  <!-- 專屬 SVG App 圖示（加入主畫面時顯示） -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23102A43'/%3E%3Ccircle cx='96' cy='32' r='26' fill='%23E14D3B' opacity='0.88'/%3E%3Crect x='34' y='44' width='60' height='58' rx='12' fill='%23FAF8F5'/%3E%3Cpath d='M50 44V34a6 6 0 0 1 6-6h16a6 6 0 0 1 6 6v10' fill='none' stroke='%23FAF8F5' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M50 73l10 10 20-22' fill='none' stroke='%233B7A57' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23102A43'/%3E%3Ccircle cx='96' cy='32' r='26' fill='%23E14D3B' opacity='0.88'/%3E%3Crect x='34' y='44' width='60' height='58' rx='12' fill='%23FAF8F5'/%3E%3Cpath d='M50 44V34a6 6 0 0 1 6-6h16a6 6 0 0 1 6 6v10' fill='none' stroke='%23FAF8F5' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M50 73l10 10 20-22' fill='none' stroke='%233B7A57' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+  <!-- 內建 PWA Manifest -->
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%222026%20%E4%BA%AC%E9%98%AA%E8%87%AA%E7%94%B1%E8%A1%8C%E8%A1%8C%E6%9D%8E%E5%BF%85%E5%B8%B6%E6%8F%90%E9%86%92%20App%22%2C%22short_name%22%3A%22%E4%BA%AC%E9%98%AA%E8%A1%8C%E6%9D%8EApp%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23FAF8F5%22%2C%22theme_color%22%3A%22%23102A43%22%7D">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+TC:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans TC"', 'sans-serif'],
+          },
+          colors: {
+            washi: '#FAF8F5',
+            vermilion: {
+              50: '#FFF5F5',
+              100: '#FFE3E3',
+              500: '#E14D3B',
+              600: '#C93B2B',
+              700: '#A82E20',
+            },
+            indigojp: {
+              50: '#F0F4F8',
+              100: '#D9E2EC',
+              600: '#334E68',
+              700: '#243B53',
+              800: '#102A43',
+            },
+            matcha: {
+              50: '#F2F7F4',
+              100: '#DCECE2',
+              600: '#3B7A57',
+              700: '#2E6144',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF8F5;
+      color: #292524;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+
+    /* 底部安全區域適配（iPhone 瀏海機型） */
+    .safe-bottom {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+
+    /* 隱藏捲軸 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* 勾選彈性動畫 */
+    .check-pop {
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease;
+    }
+    .check-pop:active {
+      transform: scale(0.88);
+    }
+
+    /* 未打包提醒高亮脈衝 */
+    @keyframes pulseAmber {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.35); }
+      50% { box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.12); }
+    }
+    .unpacked-highlight {
+      border-color: #F59E0B !important;
+      background-color: #FFFBEB !important;
+      animation: pulseAmber 2.2s infinite;
+    }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:"Inter", "Noto Sans TC", sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0, 0, 0, 0);white-space:nowrap;border-width:0}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.-right-8{right:-2rem}.-top-8{top:-2rem}.bottom-0{bottom:0px}.left-1\/2{left:50%}.left-3\.5{left:0.875rem}.right-2\.5{right:0.625rem}.top-0{top:0px}.top-1\/2{top:50%}.top-4{top:1rem}.z-10{z-index:10}.z-30{z-index:30}.z-40{z-index:40}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-0\.5{margin-bottom:0.125rem}.mb-1{margin-bottom:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.mb-2\.5{margin-bottom:0.625rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mb-6{margin-bottom:1.5rem}.mr-1{margin-right:0.25rem}.mr-1\.5{margin-right:0.375rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-10{height:2.5rem}.h-12{height:3rem}.h-2{height:0.5rem}.h-36{height:9rem}.h-4{height:1rem}.h-8{height:2rem}.h-9{height:2.25rem}.h-full{height:100%}.h-6{height:1.5rem}.h-7{height:1.75rem}.max-h-\[90vh\]{max-height:90vh}.min-h-screen{min-height:100vh}.w-10{width:2.5rem}.w-12{width:3rem}.w-36{width:9rem}.w-4{width:1rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-full{width:100%}.w-max{width:max-content}.w-6{width:1.5rem}.w-7{width:1.75rem}.min-w-0{min-width:0px}.max-w-\[90vw\]{max-width:90vw}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.max-w-xl{max-width:36rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.-translate-y-1\/2{--tw-translate-y:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.-translate-y-2{--tw-translate-y:-0.5rem;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.translate-y-0{--tw-translate-y:0px;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.transform{transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.resize-none{resize:none}.list-inside{list-style-position:inside}.list-decimal{list-style-type:decimal}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-0\.5{gap:0.125rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-3\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.875rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.875rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.break-words{overflow-wrap:break-word}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-xl{border-radius:0.75rem}.rounded-lg{border-radius:0.5rem}.rounded-b-3xl{border-bottom-right-radius:1.5rem;border-bottom-left-radius:1.5rem}.rounded-t-3xl{border-top-left-radius:1.5rem;border-top-right-radius:1.5rem}.border{border-width:1px}.border-2{border-width:2px}.border-t{border-top-width:1px}.border-b{border-bottom-width:1px}.border-amber-200\/80{border-color:rgb(253 230 138 / 0.8)}.border-amber-300{--tw-border-opacity:1;border-color:rgb(252 211 77 / var(--tw-border-opacity, 1))}.border-stone-100{--tw-border-opacity:1;border-color:rgb(245 245 244 / var(--tw-border-opacity, 1))}.border-stone-200{--tw-border-opacity:1;border-color:rgb(231 229 228 / var(--tw-border-opacity, 1))}.border-stone-200\/70{border-color:rgb(231 229 228 / 0.7)}.border-stone-200\/80{border-color:rgb(231 229 228 / 0.8)}.border-stone-200\/90{border-color:rgb(231 229 228 / 0.9)}.border-white\/10{border-color:rgb(255 255 255 / 0.1)}.border-stone-300{--tw-border-opacity:1;border-color:rgb(214 211 209 / var(--tw-border-opacity, 1))}.border-rose-200{--tw-border-opacity:1;border-color:rgb(254 205 211 / var(--tw-border-opacity, 1))}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.bg-indigojp-50{--tw-bg-opacity:1;background-color:rgb(240 244 248 / var(--tw-bg-opacity, 1))}.bg-indigojp-700{--tw-bg-opacity:1;background-color:rgb(36 59 83 / var(--tw-bg-opacity, 1))}.bg-indigojp-800{--tw-bg-opacity:1;background-color:rgb(16 42 67 / var(--tw-bg-opacity, 1))}.bg-matcha-50{--tw-bg-opacity:1;background-color:rgb(242 247 244 / var(--tw-bg-opacity, 1))}.bg-matcha-600{--tw-bg-opacity:1;background-color:rgb(59 122 87 / var(--tw-bg-opacity, 1))}.bg-rose-100{--tw-bg-opacity:1;background-color:rgb(255 228 230 / var(--tw-bg-opacity, 1))}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242 / var(--tw-bg-opacity, 1))}.bg-sky-100{--tw-bg-opacity:1;background-color:rgb(224 242 254 / var(--tw-bg-opacity, 1))}.bg-stone-100{--tw-bg-opacity:1;background-color:rgb(245 245 244 / var(--tw-bg-opacity, 1))}.bg-stone-50{--tw-bg-opacity:1;background-color:rgb(250 250 249 / var(--tw-bg-opacity, 1))}.bg-stone-800{--tw-bg-opacity:1;background-color:rgb(41 37 36 / var(--tw-bg-opacity, 1))}.bg-stone-900\/55{background-color:rgb(28 25 23 / 0.55)}.bg-stone-900\/95{background-color:rgb(28 25 23 / 0.95)}.bg-vermilion-50{--tw-bg-opacity:1;background-color:rgb(255 245 245 / var(--tw-bg-opacity, 1))}.bg-vermilion-500\/20{background-color:rgb(225 77 59 / 0.2)}.bg-vermilion-600{--tw-bg-opacity:1;background-color:rgb(201 59 43 / var(--tw-bg-opacity, 1))}.bg-washi{--tw-bg-opacity:1;background-color:rgb(250 248 245 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/10{background-color:rgb(255 255 255 / 0.1)}.bg-white\/15{background-color:rgb(255 255 255 / 0.15)}.bg-white\/95{background-color:rgb(255 255 255 / 0.95)}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.bg-indigo-50{--tw-bg-opacity:1;background-color:rgb(238 242 255 / var(--tw-bg-opacity, 1))}.bg-orange-50{--tw-bg-opacity:1;background-color:rgb(255 247 237 / var(--tw-bg-opacity, 1))}.bg-purple-50{--tw-bg-opacity:1;background-color:rgb(250 245 255 / var(--tw-bg-opacity, 1))}.bg-sky-50{--tw-bg-opacity:1;background-color:rgb(240 249 255 / var(--tw-bg-opacity, 1))}.bg-teal-50{--tw-bg-opacity:1;background-color:rgb(240 253 250 / var(--tw-bg-opacity, 1))}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-emerald-400{--tw-gradient-from:#34d399 var(--tw-gradient-from-position);--tw-gradient-to:rgb(52 211 153 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-indigojp-800{--tw-gradient-from:#102A43 var(--tw-gradient-from-position);--tw-gradient-to:rgb(16 42 67 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-indigojp-700{--tw-gradient-to:rgb(36 59 83 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #243B53 var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-stone-800{--tw-gradient-to:#292524 var(--tw-gradient-to-position)}.to-teal-300{--tw-gradient-to:#5eead4 var(--tw-gradient-to-position)}.p-0{padding:0px}.p-1{padding:0.25rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.p-8{padding:2rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.pb-24{padding-bottom:6rem}.pb-3\.5{padding-bottom:0.875rem}.pl-9{padding-left:2.25rem}.pr-8{padding-right:2rem}.pt-0\.5{padding-top:0.125rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.pt-3{padding-top:0.75rem}.pt-4{padding-top:1rem}.pb-2\.5{padding-bottom:0.625rem}.text-left{text-align:left}.text-center{text-align:center}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.tabular-nums{--tw-numeric-spacing:tabular-nums;font-variant-numeric:var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction)}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.tracking-tight{letter-spacing:-0.025em}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-amber-500{--tw-text-opacity:1;color:rgb(245 158 11 / var(--tw-text-opacity, 1))}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6 / var(--tw-text-opacity, 1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14 / var(--tw-text-opacity, 1))}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15 / var(--tw-text-opacity, 1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105 / var(--tw-text-opacity, 1))}.text-indigojp-100{--tw-text-opacity:1;color:rgb(217 226 236 / var(--tw-text-opacity, 1))}.text-indigojp-600{--tw-text-opacity:1;color:rgb(51 78 104 / var(--tw-text-opacity, 1))}.text-indigojp-700{--tw-text-opacity:1;color:rgb(36 59 83 / var(--tw-text-opacity, 1))}.text-matcha-600{--tw-text-opacity:1;color:rgb(59 122 87 / var(--tw-text-opacity, 1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72 / var(--tw-text-opacity, 1))}.text-sky-600{--tw-text-opacity:1;color:rgb(2 132 199 / var(--tw-text-opacity, 1))}.text-stone-400{--tw-text-opacity:1;color:rgb(168 162 158 / var(--tw-text-opacity, 1))}.text-stone-500{--tw-text-opacity:1;color:rgb(120 113 108 / var(--tw-text-opacity, 1))}.text-stone-600{--tw-text-opacity:1;color:rgb(87 83 78 / var(--tw-text-opacity, 1))}.text-stone-700{--tw-text-opacity:1;color:rgb(68 64 60 / var(--tw-text-opacity, 1))}.text-stone-800{--tw-text-opacity:1;color:rgb(41 37 36 / var(--tw-text-opacity, 1))}.text-stone-900{--tw-text-opacity:1;color:rgb(28 25 23 / var(--tw-text-opacity, 1))}.text-vermilion-500{--tw-text-opacity:1;color:rgb(225 77 59 / var(--tw-text-opacity, 1))}.text-vermilion-600{--tw-text-opacity:1;color:rgb(201 59 43 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-indigo-600{--tw-text-opacity:1;color:rgb(79 70 229 / var(--tw-text-opacity, 1))}.text-orange-600{--tw-text-opacity:1;color:rgb(234 88 12 / var(--tw-text-opacity, 1))}.text-purple-600{--tw-text-opacity:1;color:rgb(147 51 234 / var(--tw-text-opacity, 1))}.text-teal-600{--tw-text-opacity:1;color:rgb(13 148 136 / var(--tw-text-opacity, 1))}.text-transparent{color:transparent}.text-rose-800{--tw-text-opacity:1;color:rgb(159 18 57 / var(--tw-text-opacity, 1))}.placeholder-stone-400::placeholder{--tw-placeholder-opacity:1;color:rgb(168 162 158 / var(--tw-placeholder-opacity, 1))}.accent-vermilion-600{accent-color:#C93B2B}.opacity-0{opacity:0}.opacity-100{opacity:1}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-\[0_-4px_20px_rgba\(0\2c 0\2c 0\2c 0\.05\)\]{--tw-shadow:0 -4px 20px rgba(0,0,0,0.05);--tw-shadow-colored:0 -4px 20px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.blur-xl{--tw-blur:blur(24px);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-300{transition-duration:300ms}.duration-500{transition-duration:500ms}.hover\:border-stone-300:hover{--tw-border-opacity:1;border-color:rgb(214 211 209 / var(--tw-border-opacity, 1))}.hover\:bg-amber-100:hover{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.hover\:bg-amber-300:hover{--tw-bg-opacity:1;background-color:rgb(252 211 77 / var(--tw-bg-opacity, 1))}.hover\:bg-indigojp-800:hover{--tw-bg-opacity:1;background-color:rgb(16 42 67 / var(--tw-bg-opacity, 1))}.hover\:bg-matcha-700:hover{--tw-bg-opacity:1;background-color:rgb(46 97 68 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-100:hover{--tw-bg-opacity:1;background-color:rgb(255 228 230 / var(--tw-bg-opacity, 1))}.hover\:bg-stone-100:hover{--tw-bg-opacity:1;background-color:rgb(245 245 244 / var(--tw-bg-opacity, 1))}.hover\:bg-stone-200:hover{--tw-bg-opacity:1;background-color:rgb(231 229 228 / var(--tw-bg-opacity, 1))}.hover\:bg-stone-900:hover{--tw-bg-opacity:1;background-color:rgb(28 25 23 / var(--tw-bg-opacity, 1))}.hover\:bg-vermilion-700:hover{--tw-bg-opacity:1;background-color:rgb(168 46 32 / var(--tw-bg-opacity, 1))}.hover\:bg-white\/25:hover{background-color:rgb(255 255 255 / 0.25)}.hover\:bg-rose-50:hover{--tw-bg-opacity:1;background-color:rgb(255 241 242 / var(--tw-bg-opacity, 1))}.hover\:text-stone-600:hover{--tw-text-opacity:1;color:rgb(87 83 78 / var(--tw-text-opacity, 1))}.hover\:text-indigojp-700:hover{--tw-text-opacity:1;color:rgb(36 59 83 / var(--tw-text-opacity, 1))}.hover\:text-rose-600:hover{--tw-text-opacity:1;color:rgb(225 29 72 / var(--tw-text-opacity, 1))}.hover\:underline:hover{-webkit-text-decoration-line:underline;text-decoration-line:underline}.focus\:bg-white:focus{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-indigojp-600:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(51 78 104 / var(--tw-ring-opacity, 1))}.focus\:ring-vermilion-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(225 77 59 / var(--tw-ring-opacity, 1))}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.active\:scale-\[0\.99\]:active{--tw-scale-x:0.99;--tw-scale-y:0.99;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@media (min-width: 640px){.sm\:items-center{align-items:center}.sm\:rounded-3xl{border-radius:1.5rem}.sm\:border{border-width:1px}.sm\:p-4{padding:1rem}.sm\:p-6{padding:1.5rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xs{font-size:0.75rem;line-height:1rem}}</style></head>
+<body class="min-h-screen bg-washi">
+
+  <!-- 全域 Toast 提示訊息 -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 transform w-max max-w-[90vw] opacity-0 -translate-y-2">
+    <div class="bg-stone-900/95 text-white px-4 py-2.5 rounded-2xl shadow-xl text-xs sm:text-sm font-medium flex items-center gap-2">
+      <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400"></i>
+      <span id="toast-msg">已下載獨立 App 檔案 (index.html)！</span>
+    </div>
+  </div>
+
+  <!-- 自訂確認對話框 Modal（取代原生 confirm/alert） -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 bg-stone-900/55 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-stone-200">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+        </div>
+        <h3 id="modal-title" class="text-base font-bold text-stone-800">確認操作</h3>
+      </div>
+      <p id="modal-desc" class="text-sm text-stone-600 leading-relaxed mb-6">確定要執行嗎？</p>
+      <div class="flex gap-2.5">
+        <button type="button" id="modal-cancel" class="flex-1 py-3 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold text-sm transition cursor-pointer">
+          取消
+        </button>
+        <button type="button" id="modal-confirm" class="flex-1 py-3 rounded-2xl bg-vermilion-600 hover:bg-vermilion-700 text-white font-semibold text-sm shadow-sm transition cursor-pointer">
+          確定
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 新增 / 編輯物品底部抽屜 Modal -->
+  <div id="item-modal" class="fixed inset-0 z-50 bg-stone-900/55 backdrop-blur-xs hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border-t sm:border border-stone-200">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="item-modal-title" class="text-base font-bold text-stone-800 flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl bg-vermilion-50 text-vermilion-600 flex items-center justify-center text-sm">
+            <i class="fa-solid fa-plus"></i>
+          </span>
+          <span>新增必帶物品</span>
+        </h3>
+        <button type="button" onclick="closeItemModal()" class="w-8 h-8 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-500 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="item-form" class="space-y-3.5">
+        <input type="hidden" id="item-form-id" value="">
+        <div>
+          <label for="item-form-name" class="block text-xs font-semibold text-stone-700 mb-1">物品名稱 *</label>
+          <input type="text" id="item-form-name" placeholder="例如：胃藥、發熱襪、伴手禮清單" class="w-full px-3.5 py-3 rounded-2xl bg-stone-50 border border-stone-200 text-sm text-stone-800 focus:outline-none focus:ring-2 focus:ring-vermilion-500 focus:bg-white transition" required="">
+        </div>
+
+        <div>
+          <label for="item-form-category" class="block text-xs font-semibold text-stone-700 mb-1">行李分類</label>
+          <select id="item-form-category" class="w-full px-3.5 py-3 rounded-2xl bg-stone-50 border border-stone-200 text-sm text-stone-700 focus:outline-none focus:ring-2 focus:ring-vermilion-500 focus:bg-white transition">
+            <option value="隨身：證件與重要憑證">隨身：證件與重要憑證</option>
+            <option value="隨身：日幣現鈔與支付工具">隨身：日幣現鈔與支付工具</option>
+            <option value="隨身：交通卡與通訊上網">隨身：交通卡與通訊上網</option>
+            <option value="隨身：3C 電池與飛行用品">隨身：3C 電池與飛行用品</option>
+            <option value="隨身：100mL 以下液體與常備藥">隨身：100mL 以下液體與常備藥</option>
+            <option value="託運：12月冬季保暖衣物與鞋類">託運：12月冬季保暖衣物與鞋類</option>
+            <option value="託運：盥洗保養與化妝用品">託運：盥洗保養與化妝用品</option>
+            <option value="託運：收納分裝與其他實用物">託運：收納分裝與其他實用物</option>
+            <option value="自訂新增項目" selected="">自訂新增項目</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="item-form-note" class="block text-xs font-semibold text-stone-700 mb-1">備註或數量（選填）</label>
+          <input type="text" id="item-form-note" placeholder="例如：兩人份、放隨身背包、不可託運..." class="w-full px-3.5 py-3 rounded-2xl bg-stone-50 border border-stone-200 text-sm text-stone-700 focus:outline-none focus:ring-2 focus:ring-vermilion-500 focus:bg-white transition">
+        </div>
+
+        <div class="flex gap-2.5 pt-2">
+          <button type="button" onclick="closeItemModal()" class="flex-1 py-3 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold text-sm transition cursor-pointer">
+            取消
+          </button>
+          <button type="submit" id="item-form-submit" class="flex-1 py-3 rounded-2xl bg-vermilion-600 hover:bg-vermilion-700 text-white font-semibold text-sm shadow-sm transition cursor-pointer">
+            儲存加入
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 編輯行程設定 Modal -->
+  <div id="trip-modal" class="fixed inset-0 z-50 bg-stone-900/55 backdrop-blur-xs hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border-t sm:border border-stone-200 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-stone-800 flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-sm">
+            <i class="fa-solid fa-sliders"></i>
+          </span>
+          <span>編輯行程與倒數設定</span>
+        </h3>
+        <button type="button" onclick="closeTripModal()" class="w-8 h-8 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-500 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="trip-form" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-stone-700 mb-1">App 標題</label>
+          <input type="text" id="trip-input-title" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-stone-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigojp-600" required="">
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-semibold text-stone-700 mb-1">日期天數</label>
+            <input type="text" id="trip-input-dates" class="w-full px-3 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-stone-800 focus:outline-none focus:ring-2 focus:ring-indigojp-600">
+          </div>
+          <div>
+            <label class="block font-semibold text-stone-700 mb-1">航班 / 航廈</label>
+            <input type="text" id="trip-input-flight" class="w-full px-3 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-stone-800 focus:outline-none focus:ring-2 focus:ring-indigojp-600">
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-stone-700 mb-1">出發起飛時間（倒數計時用）</label>
+          <input type="datetime-local" id="trip-input-departure" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-stone-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigojp-600" required="">
+        </div>
+        <div class="pt-2 border-t border-stone-100 space-y-2">
+          <div class="font-bold text-stone-700">行程重點備忘（4 項）</div>
+          <input type="text" id="trip-input-info1" placeholder="交通 / 高鐵訂位" class="w-full px-3 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-stone-800 focus:outline-none focus:ring-2 focus:ring-indigojp-600">
+          <input type="text" id="trip-input-info2" placeholder="航班 / 訂位代號" class="w-full px-3 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-stone-800 focus:outline-none focus:ring-2 focus:ring-indigojp-600">
+          <input type="text" id="trip-input-info3" placeholder="換匯 / 領鈔資訊" class="w-full px-3 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-stone-800 focus:outline-none focus:ring-2 focus:ring-indigojp-600">
+          <input type="text" id="trip-input-info4" placeholder="住宿飯店名稱" class="w-full px-3 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-stone-800 focus:outline-none focus:ring-2 focus:ring-indigojp-600">
+        </div>
+        <div class="flex gap-2.5 pt-2">
+          <button type="button" onclick="closeTripModal()" class="flex-1 py-3 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold text-sm cursor-pointer">取消</button>
+          <button type="submit" class="flex-1 py-3 rounded-2xl bg-vermilion-600 hover:bg-vermilion-700 text-white font-semibold text-sm shadow-sm cursor-pointer">儲存設定</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- App 主體外殼（行動裝置最佳化） -->
+  <div class="max-w-xl mx-auto min-h-screen flex flex-col relative pb-24">
+
+    <!-- 頂部固定 App Header -->
+    <header class="sticky top-0 z-30 bg-indigojp-800 text-white px-4 pt-4 pb-3.5 shadow-md rounded-b-3xl">
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <div class="min-w-0">
+          <div id="header-dates" class="text-[11px] font-semibold text-amber-300 flex items-center gap-1.5 truncate"><i class="fa-solid fa-torii-gate"></i><span>2026/12/10 – 12/14 京阪 5 天 4 夜</span></div>
+          <h1 id="header-title" class="text-lg font-bold tracking-tight truncate">京阪自由行行李必帶提醒器</h1>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="switchTab('share')" class="px-3 py-2 rounded-2xl bg-amber-400 hover:bg-amber-300 active:scale-95 text-stone-900 text-xs font-bold flex items-center gap-1.5 shadow-xs transition cursor-pointer">
+            <i class="fa-solid fa-share-nodes"></i>
+            <span>分享</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 精簡進度條 + 倒數膠囊 -->
+      <div class="bg-white/10 rounded-2xl p-2.5 border border-white/10">
+        <div class="flex items-center justify-between text-xs mb-1.5">
+          <span class="text-indigojp-100 flex items-center gap-1.5">
+            <i class="fa-solid fa-suitcase-rolling text-emerald-300"></i>
+            <span>打包進度</span>
+            <strong id="header-progress-text" class="text-white">0 / 36 (0%)</strong>
+          </span>
+          <span id="header-countdown-mini" class="text-[11px] font-semibold text-amber-300 tabular-nums">倒數 4天 12時 04分</span>
+        </div>
+        <div class="w-full h-2 bg-white/15 rounded-full overflow-hidden">
+          <div id="header-progress-bar" class="h-full bg-gradient-to-r from-emerald-400 to-teal-300 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==========================================
+         分頁 1：行李清單 (Checklist Tab)
+         ========================================== -->
+    <main id="tab-checklist" class="tab-panel px-4 pt-4 space-y-3.5">
+
+      <!-- 搜尋與提醒模式控制卡 -->
+      <section class="bg-white rounded-3xl p-3.5 shadow-xs border border-stone-200/80 space-y-2.5">
+        <!-- 搜尋框 + 新增按鈕 -->
+        <div class="flex gap-2">
+          <div class="relative flex-1">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 text-xs"></i>
+            <input type="text" id="search-input" placeholder="搜尋護照、電池、日圓..." class="w-full pl-9 pr-8 py-2.5 rounded-2xl bg-stone-50 border border-stone-200 text-xs sm:text-sm text-stone-800 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-indigojp-600 focus:bg-white transition">
+            <button type="button" id="clear-search" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 p-1 cursor-pointer">
+              <i class="fa-solid fa-xmark text-xs"></i>
+            </button>
+          </div>
+          <button type="button" onclick="openAddItemModal()" class="px-3.5 py-2.5 rounded-2xl bg-vermilion-600 hover:bg-vermilion-700 active:scale-95 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs shrink-0 transition cursor-pointer">
+            <i class="fa-solid fa-plus"></i>
+            <span>新增</span>
+          </button>
+        </div>
+
+        <!-- 狀態切換 + 未打包提醒模式 -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="inline-flex p-1 rounded-2xl bg-stone-100 text-xs font-medium">
+            <button type="button" data-status="all" class="status-tab px-2.5 py-1.5 rounded-xl bg-white text-stone-800 font-bold shadow-xs transition cursor-pointer">
+              全部 <span id="count-all">36</span>
+            </button>
+            <button type="button" data-status="unpacked" class="status-tab px-2.5 py-1.5 rounded-xl text-stone-600 transition cursor-pointer">
+              未帶 <span id="count-unpacked">36</span>
+            </button>
+            <button type="button" data-status="packed" class="status-tab px-2.5 py-1.5 rounded-xl text-stone-600 transition cursor-pointer">
+              已帶 <span id="count-packed">0</span>
+            </button>
+          </div>
+
+          <button type="button" id="btn-remind-mode" class="px-3 py-1.5 rounded-2xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+            <i class="fa-solid fa-bell text-amber-500"></i>
+            <span>未打包提醒</span>
+          </button>
+        </div>
+
+        <!-- 行李分類橫向滑動膠囊 -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
+          <button type="button" data-bag="all" class="bag-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigojp-700 text-white shrink-0 transition cursor-pointer">
+            全部行李
+          </button>
+          <button type="button" data-bag="carryon" class="bag-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 shrink-0 transition cursor-pointer">
+            <i class="fa-solid fa-briefcase mr-1 text-sky-600"></i>隨身登機
+          </button>
+          <button type="button" data-bag="checked" class="bag-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 shrink-0 transition cursor-pointer">
+            <i class="fa-solid fa-suitcase mr-1 text-amber-600"></i>託運行李
+          </button>
+          <button type="button" data-bag="custom" class="bag-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 shrink-0 transition cursor-pointer">
+            <i class="fa-solid fa-star mr-1 text-vermilion-500"></i>自訂項目
+          </button>
+        </div>
+      </section>
+
+      <!-- 清單渲染區 -->
+      <div id="checklist-container" class="space-y-3.5"></div>
+
+      <!-- 空狀態提示 -->
+      <div id="empty-state" class="hidden bg-white rounded-3xl p-8 text-center border border-stone-200/80">
+        <div class="w-12 h-12 rounded-2xl bg-stone-100 text-stone-400 flex items-center justify-center mx-auto mb-3 text-xl">
+          <i class="fa-solid fa-box-open"></i>
+        </div>
+        <h3 class="text-sm font-bold text-stone-700 mb-1">沒有符合條件的物品</h3>
+        <p class="text-xs text-stone-500 mb-4">切換其他篩選標籤，或點擊上方「新增」加入清單</p>
+        <button type="button" onclick="resetFilters()" class="px-4 py-2 rounded-2xl bg-stone-800 text-white text-xs font-semibold cursor-pointer">
+          顯示全部物品
+        </button>
+      </div>
+    </main>
+
+    <!-- ==========================================
+         分頁 2：行程與倒數 (Trip Tab)
+         ========================================== -->
+    <section id="tab-trip" class="tab-panel hidden px-4 pt-4 space-y-4">
+      <!-- 完整倒數計時卡片 -->
+      <div class="bg-gradient-to-br from-indigojp-800 via-indigojp-700 to-stone-800 text-white rounded-3xl p-5 shadow-md relative overflow-hidden">
+        <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-vermilion-500/20 blur-xl pointer-events-none"></div>
+        <div class="relative z-10">
+          <div class="flex items-center justify-between text-xs text-indigojp-100 mb-3">
+            <span id="trip-countdown-label"><i class="fa-regular fa-clock mr-1"></i>距離 12/10 11:15 出發</span>
+            <span id="trip-countdown-status" class="text-amber-300 font-bold">⚡ 最後打包衝刺！</span>
+          </div>
+          <div class="grid grid-cols-4 gap-2 text-center mb-3">
+            <div class="bg-white/10 rounded-2xl py-3 border border-white/10">
+              <div id="cd-days" class="text-2xl font-bold tabular-nums">04</div>
+              <div class="text-[11px] text-indigojp-100 mt-0.5">天</div>
+            </div>
+            <div class="bg-white/10 rounded-2xl py-3 border border-white/10">
+              <div id="cd-hours" class="text-2xl font-bold tabular-nums">12</div>
+              <div class="text-[11px] text-indigojp-100 mt-0.5">時</div>
+            </div>
+            <div class="bg-white/10 rounded-2xl py-3 border border-white/10">
+              <div id="cd-mins" class="text-2xl font-bold tabular-nums">04</div>
+              <div class="text-[11px] text-indigojp-100 mt-0.5">分</div>
+            </div>
+            <div class="bg-white/10 rounded-2xl py-3 border border-white/10">
+              <div id="cd-secs" class="text-2xl font-bold tabular-nums text-amber-300">30</div>
+              <div class="text-[11px] text-indigojp-100 mt-0.5">秒</div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-xs text-indigojp-100 pt-2 border-t border-white/10">
+            <span id="trip-flight-display"><i class="fa-solid fa-plane-departure mr-1.5"></i>桃園第一航廈 CX564</span>
+            <button type="button" onclick="openTripModal()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold transition cursor-pointer">
+              <i class="fa-solid fa-pen mr-1"></i>編輯行程
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 關鍵行程備忘卡片（點擊可快速複製） -->
+      <div class="bg-white rounded-3xl p-5 shadow-xs border border-stone-200/80 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-stone-800 flex items-center gap-2">
+            <i class="fa-solid fa-bookmark text-vermilion-500"></i> 重要行程與訂位備忘
+          </h2>
+          <span class="text-[11px] text-stone-400">點擊項目可複製</span>
+        </div>
+
+        <div class="space-y-2.5 text-xs sm:text-sm">
+          <button type="button" onclick="copyTripLine('info1')" class="w-full text-left p-3.5 rounded-2xl bg-stone-50 hover:bg-stone-100 border border-stone-200/70 flex items-start gap-3 transition cursor-pointer">
+            <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-train-subway"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="text-[11px] text-stone-400 font-medium">交通 / 高鐵</div>
+              <div id="trip-info-1" class="font-semibold text-stone-800 break-words mt-0.5">高鐵訂位：06196033（12/10 彰化→桃園）</div>
+            </div>
+            <i class="fa-regular fa-copy text-stone-400 mt-1"></i>
+          </button>
+
+          <button type="button" onclick="copyTripLine('info2')" class="w-full text-left p-3.5 rounded-2xl bg-stone-50 hover:bg-stone-100 border border-stone-200/70 flex items-start gap-3 transition cursor-pointer">
+            <div class="w-8 h-8 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-ticket"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="text-[11px] text-stone-400 font-medium">航班 / 訂位代號</div>
+              <div id="trip-info-2" class="font-semibold text-stone-800 break-words mt-0.5">國泰 CX564：11:15 起飛（代號 ERPBNE）</div>
+            </div>
+            <i class="fa-regular fa-copy text-stone-400 mt-1"></i>
+          </button>
+
+          <button type="button" onclick="copyTripLine('info3')" class="w-full text-left p-3.5 rounded-2xl bg-stone-50 hover:bg-stone-100 border border-stone-200/70 flex items-start gap-3 transition cursor-pointer">
+            <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-yen-sign"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="text-[11px] text-stone-400 font-medium">換匯 / 日幣現鈔</div>
+              <div id="trip-info-3" class="font-semibold text-stone-800 break-words mt-0.5">台銀線上結匯：一航廈 3F 櫃檯 憑身分證領鈔</div>
+            </div>
+            <i class="fa-regular fa-copy text-stone-400 mt-1"></i>
+          </button>
+
+          <button type="button" onclick="copyTripLine('info4')" class="w-full text-left p-3.5 rounded-2xl bg-stone-50 hover:bg-stone-100 border border-stone-200/70 flex items-start gap-3 transition cursor-pointer">
+            <div class="w-8 h-8 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-hotel"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="text-[11px] text-stone-400 font-medium">住宿飯店</div>
+              <div id="trip-info-4" class="font-semibold text-stone-800 break-words mt-0.5">住宿：難波大國町弗利酒店</div>
+            </div>
+            <i class="fa-regular fa-copy text-stone-400 mt-1"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         分頁 3：分享與同步 (Share Tab)
+         ========================================== -->
+    <section id="tab-share" class="tab-panel px-4 pt-4 space-y-4 hidden">
+
+      <!-- 一鍵複製 LINE 未帶提醒 -->
+      <div class="bg-white rounded-3xl p-5 shadow-xs border border-stone-200/80 space-y-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-2xl bg-matcha-50 text-matcha-600 flex items-center justify-center">
+            <i class="fa-brands fa-line text-lg"></i>
+          </div>
+          <div>
+            <h2 class="text-sm font-bold text-stone-800">傳送「未帶物品提醒」到 LINE</h2>
+            <p class="text-[11px] text-stone-500">自動整理還沒打包的項目成文字清單</p>
+          </div>
+        </div>
+        <button type="button" id="btn-copy-line" class="w-full py-3 rounded-2xl bg-matcha-600 hover:bg-matcha-700 active:scale-[0.99] text-white text-sm font-semibold shadow-xs flex items-center justify-center gap-2 transition cursor-pointer">
+          <i class="fa-regular fa-copy"></i>
+          <span>一鍵複製未打包清單（貼到 LINE）</span>
+        </button>
+      </div>
+
+      <!-- 分享整個 App 與清單給他人 -->
+      <div class="bg-white rounded-3xl p-5 shadow-xs border border-stone-200/80 space-y-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-2xl bg-vermilion-50 text-vermilion-600 flex items-center justify-center">
+            <i class="fa-solid fa-share-nodes"></i>
+          </div>
+          <div>
+            <h2 class="text-sm font-bold text-stone-800">分享 App 清單給旅伴或朋友</h2>
+            <p class="text-[11px] text-stone-500">可選擇隱藏個人訂位代號再分享</p>
+          </div>
+        </div>
+
+        <!-- 分享選項開關 -->
+        <div class="bg-stone-50 rounded-2xl p-3.5 space-y-2.5 border border-stone-200/70">
+          <label class="flex items-center justify-between gap-2 text-xs text-stone-700 cursor-pointer">
+            <span class="font-medium"><i class="fa-solid fa-list-check mr-1.5 text-matcha-600"></i>包含目前的打包勾選進度</span>
+            <input type="checkbox" id="opt-include-packed" checked="" class="w-4 h-4 accent-vermilion-600 rounded cursor-pointer" onchange="refreshShareOutputs()">
+          </label>
+          <label class="flex items-center justify-between gap-2 text-xs text-stone-700 cursor-pointer">
+            <span class="font-medium"><i class="fa-solid fa-user-shield mr-1.5 text-indigojp-600"></i>隱私模式（隱藏高鐵/機票訂位代號）</span>
+            <input type="checkbox" id="opt-privacy-mode" class="w-4 h-4 accent-vermilion-600 rounded cursor-pointer" onchange="refreshShareOutputs()">
+          </label>
+        </div>
+
+        <!-- 專屬同步連結 -->
+        <div class="space-y-2">
+          <div class="text-xs font-bold text-stone-700">1. 傳送專屬同步連結</div>
+          <div class="flex gap-2">
+            <button type="button" id="btn-native-share" class="flex-1 py-2.5 px-3 rounded-2xl bg-vermilion-600 hover:bg-vermilion-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-xs transition cursor-pointer">
+              <i class="fa-solid fa-paper-plane"></i>呼叫手機分享
+            </button>
+            <button type="button" id="btn-copy-share-link" class="py-2.5 px-4 rounded-2xl bg-indigojp-700 hover:bg-indigojp-800 text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-xs transition cursor-pointer">
+              <i class="fa-solid fa-link"></i>複製連結
+            </button>
+          </div>
+        </div>
+
+        <!-- 清單分享碼 -->
+        <div class="space-y-2 pt-3 border-t border-stone-100">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-stone-700">2. 複製清單分享碼</span>
+            <button type="button" id="btn-copy-share-code" class="text-xs font-semibold text-indigojp-700 hover:underline cursor-pointer">
+              <i class="fa-regular fa-copy mr-1"></i>複製代碼
+            </button>
+          </div>
+          <textarea id="share-code-output" readonly="" rows="2" class="w-full p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-[11px] font-mono text-stone-600 focus:outline-none resize-none"></textarea>
+        </div>
+
+        <!-- 下載獨立 App 檔 -->
+        <div class="space-y-2 pt-3 border-t border-stone-100">
+          <div class="text-xs font-bold text-stone-700">3. 下載獨立單檔 App (index.html)</div>
+          <button type="button" id="btn-download-app" class="w-full py-3 px-4 rounded-2xl bg-stone-800 hover:bg-stone-900 text-white text-xs font-semibold flex items-center justify-center gap-2 transition cursor-pointer">
+            <i class="fa-solid fa-file-arrow-down"></i>
+            <span>下載 index.html（可上傳免費空間變公開網址）</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 匯入他人分享碼 -->
+      <div class="bg-white rounded-3xl p-5 shadow-xs border border-stone-200/80 space-y-3">
+        <div class="text-sm font-bold text-stone-800 flex items-center gap-2">
+          <i class="fa-solid fa-file-import text-indigojp-600"></i> 匯入朋友的分享碼 / 連結
+        </div>
+        <textarea id="share-code-input" rows="3" placeholder="貼上朋友傳來的分享碼或連結..." class="w-full p-3 rounded-2xl bg-stone-50 border border-stone-200 text-xs font-mono text-stone-700 focus:outline-none focus:ring-2 focus:ring-indigojp-600"></textarea>
+        <button type="button" id="btn-import-share" class="w-full py-2.5 rounded-2xl bg-indigojp-700 hover:bg-indigojp-800 text-white text-xs font-semibold transition cursor-pointer">
+          立即匯入同步清單
+        </button>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         分頁 4：安裝到桌面與管理 (Install Tab)
+         ========================================== -->
+    <section id="tab-install" class="tab-panel px-4 pt-4 space-y-4 hidden">
+
+      <!-- 環境偵測狀態卡 -->
+      <div id="env-status-card" class="rounded-3xl p-4 border text-xs space-y-1 bg-rose-50 border-rose-200 text-rose-800">
+          <div class="font-bold flex items-center gap-1.5"><i class="fa-solid fa-circle-exclamation text-rose-600"></i> 目前為預覽視窗或本機開啟（暫無法直接加入桌面）</div>
+          <p class="leading-relaxed">手機系統規定必須先將 <strong>index.html</strong> 上傳至免費網頁空間取得 <strong>https:// 公開網址</strong>，再用 Safari 或 Chrome 打開就能一鍵安裝到手機桌面！</p>
+        </div>
+
+      <!-- 安裝步驟教學 -->
+      <div class="bg-white rounded-3xl p-5 shadow-xs border border-stone-200/80 space-y-4 text-xs">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-2xl bg-indigojp-50 text-indigojp-700 flex items-center justify-center">
+            <i class="fa-solid fa-mobile-screen-button text-base"></i>
+          </div>
+          <div>
+            <h2 class="text-sm font-bold text-stone-800">如何把 App 安裝到手機桌面？</h2>
+            <p class="text-[11px] text-stone-500">免上架商店，加入主畫面即可全螢幕使用</p>
+          </div>
+        </div>
+
+        <!-- 步驟 0：產生公開網址 -->
+        <div class="bg-amber-50 rounded-2xl p-3.5 border border-amber-200/80 space-y-1.5">
+          <div class="font-bold text-amber-900 flex items-center gap-1.5">
+            <i class="fa-solid fa-cloud-arrow-up text-amber-600"></i> 步驟一：取得公開 https:// 網址（只需做一次）
+          </div>
+          <ol class="list-decimal list-inside text-amber-800 space-y-1 leading-relaxed">
+            <li>切換到「分享」分頁，點擊下載 <strong>index.html</strong>。</li>
+            <li>打開免費網頁空間 <strong>tiiny.host</strong>（手機也能直接上傳單檔）或電腦版 <strong>app.netlify.com/drop</strong>。</li>
+            <li>上傳後即可獲得一組永久公開網址，傳給自己與旅伴！</li>
+          </ol>
+        </div>
+
+        <!-- iPhone 步驟 -->
+        <div class="bg-stone-50 rounded-2xl p-3.5 border border-stone-200/70 space-y-1.5">
+          <div class="font-bold text-stone-800 flex items-center gap-1.5">
+            <i class="fa-brands fa-apple text-base"></i> 步驟二 (iPhone)：用 Safari 加入主畫面
+          </div>
+          <ol class="list-decimal list-inside text-stone-600 space-y-1 leading-relaxed">
+            <li>務必使用 <strong>Safari 瀏覽器</strong> 打開網址（不要留在 LINE 裡面）。</li>
+            <li>點擊畫面底部的 <strong>「分享」</strong> 圖示 <i class="fa-solid fa-arrow-up-from-bracket text-sky-600"></i>。</li>
+            <li>往下滑點選 <strong>「加入主畫面」→「新增」</strong> 即可完成！</li>
+          </ol>
+        </div>
+
+        <!-- Android 步驟 -->
+        <div class="bg-stone-50 rounded-2xl p-3.5 border border-stone-200/70 space-y-1.5">
+          <div class="font-bold text-stone-800 flex items-center gap-1.5">
+            <i class="fa-brands fa-android text-emerald-600 text-base"></i> 步驟二 (Android)：用 Chrome 安裝
+          </div>
+          <ol class="list-decimal list-inside text-stone-600 space-y-1 leading-relaxed">
+            <li>務必使用 <strong>Chrome 瀏覽器</strong> 打開網址。</li>
+            <li>點擊右上角 <strong>「三個點 ⋮」</strong> 選單。</li>
+            <li>點選 <strong>「加到主畫面」</strong> 或 <strong>「安裝應用程式」</strong> 即可！</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- 資料管理與重置 -->
+      <div class="bg-white rounded-3xl p-5 shadow-xs border border-stone-200/80 space-y-3">
+        <h3 class="text-sm font-bold text-stone-800 flex items-center gap-2">
+          <i class="fa-solid fa-gear text-stone-500"></i> 清單資料管理
+        </h3>
+        <p class="text-xs text-stone-500">所有勾選與新增的物品皆自動儲存在此手機瀏覽器中，重新整理不會遺失。</p>
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button type="button" id="btn-uncheck-all" class="py-2.5 px-3 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer">
+            <i class="fa-solid fa-rotate-left"></i>全部取消勾選
+          </button>
+          <button type="button" id="btn-restore-default" class="py-2.5 px-3 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>還原預設清單
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 底部固定 App 導覽列 -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-xl z-40 bg-white/95 backdrop-blur-md border-t border-stone-200/90 px-2 pt-2 safe-bottom shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
+      <div class="grid grid-cols-4 gap-1">
+        <button type="button" data-tab="checklist" onclick="switchTab('checklist')" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-stone-400 hover:text-stone-600 font-medium transition cursor-pointer">
+          <i class="fa-solid fa-list-check text-lg mb-0.5"></i>
+          <span class="text-[11px]">行李清單</span>
+        </button>
+        <button type="button" data-tab="trip" onclick="switchTab('trip')" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-stone-400 hover:text-stone-600 font-medium transition cursor-pointer">
+          <i class="fa-solid fa-plane-departure text-lg mb-0.5"></i>
+          <span class="text-[11px]">行程倒數</span>
+        </button>
+        <button type="button" data-tab="share" onclick="switchTab('share')" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-vermilion-600 font-bold transition cursor-pointer">
+          <i class="fa-solid fa-share-nodes text-lg mb-0.5"></i>
+          <span class="text-[11px]">分享同步</span>
+        </button>
+        <button type="button" data-tab="install" onclick="switchTab('install')" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-stone-400 hover:text-stone-600 font-medium transition cursor-pointer">
+          <i class="fa-solid fa-mobile-screen-button text-lg mb-0.5"></i>
+          <span class="text-[11px]">桌面安裝</span>
+        </button>
+      </div>
+    </nav>
+
+  </div>
+
+  <!-- 剪貼簿複製專用隱藏欄位（相容所有 iFrame 與行動瀏覽器） -->
+  <textarea id="clipboard-helper" class="sr-only" aria-hidden="true"></textarea>
+
+  <script>
+    // ==========================================
+    // 1. 預設資料設定（2026 京阪自由行專屬）
+    // ==========================================
+    const STORAGE_KEY_ITEMS = 'keihan_2026_packing_list_v1';
+    const STORAGE_KEY_TRIP = 'keihan_2026_trip_info_v1';
+
+    const DEFAULT_TRIP = {
+      title: '京阪自由行行李必帶提醒器',
+      dates: '2026/12/10 – 12/14 京阪 5 天 4 夜',
+      flight: '桃園第一航廈 CX564',
+      departureISO: '2026-12-10T11:15',
+      info1: '高鐵訂位：06196033（12/10 彰化→桃園）',
+      info2: '國泰 CX564：11:15 起飛（代號 ERPBNE）',
+      info3: '台銀線上結匯：一航廈 3F 櫃檯 憑身分證領鈔',
+      info4: '住宿：難波大國町弗利酒店'
+    };
+
+    const CATEGORIES_META = [
+      { id: '隨身：證件與重要憑證', type: 'carryon', icon: 'fa-passport', color: 'text-sky-600', bg: 'bg-sky-50' },
+      { id: '隨身：日幣現鈔與支付工具', type: 'carryon', icon: 'fa-yen-sign', color: 'text-emerald-600', bg: 'bg-emerald-50' },
+      { id: '隨身：交通卡與通訊上網', type: 'carryon', icon: 'fa-wifi', color: 'text-indigo-600', bg: 'bg-indigo-50' },
+      { id: '隨身：3C 電池與飛行用品', type: 'carryon', icon: 'fa-battery-full', color: 'text-amber-600', bg: 'bg-amber-50' },
+      { id: '隨身：100mL 以下液體與常備藥', type: 'carryon', icon: 'fa-pills', color: 'text-rose-600', bg: 'bg-rose-50' },
+      { id: '託運：12月冬季保暖衣物與鞋類', type: 'checked', icon: 'fa-shirt', color: 'text-orange-600', bg: 'bg-orange-50' },
+      { id: '託運：盥洗保養與化妝用品', type: 'checked', icon: 'fa-pump-soap', color: 'text-teal-600', bg: 'bg-teal-50' },
+      { id: '託運：收納分裝與其他實用物', type: 'checked', icon: 'fa-suitcase', color: 'text-purple-600', bg: 'bg-purple-50' },
+      { id: '自訂新增項目', type: 'custom', icon: 'fa-star', color: 'text-vermilion-600', bg: 'bg-vermilion-50' }
+    ];
+
+    const DEFAULT_ITEMS = [
+      // 隨身：證件與重要憑證
+      { id: 'item-1', category: '隨身：證件與重要憑證', name: '中華民國護照', note: '兩人份，放胸前隨身包（確認效期 6 個月以上）', packed: false },
+      { id: 'item-2', category: '隨身：證件與重要憑證', name: '身分證', note: '桃機一航廈 3F 台銀櫃檯領取線上結匯日幣用', packed: false },
+      { id: 'item-3', category: '隨身：證件與重要憑證', name: '台灣高鐵去程車票', note: '訂位代號：06196033（12/10 彰化→桃園）', packed: false },
+      { id: 'item-4', category: '隨身：證件與重要憑證', name: '國泰航空電子機票行程單', note: '訂位代號：ERPBNE，CX564/CX565 第一航廈，託運限 1 件 23kg', packed: false },
+      { id: 'item-5', category: '隨身：證件與重要憑證', name: 'Visit Japan Web (VJW) 入境 QR Code 截圖', note: '兩人份分別截圖存手機相簿，免排隊無網路也能開', packed: false },
+      { id: 'item-6', category: '隨身：證件與重要憑證', name: '難波大國町弗利酒店訂房憑證 & 環球影城門票 & 旅平險保單備份', note: '紙本或手機離線 PDF 備份', packed: false },
+      // 隨身：日幣現鈔與支付工具
+      { id: 'item-7', category: '隨身：日幣現鈔與支付工具', name: '日幣現鈔（台銀 Easy 購線上結匯領取）', note: '建議面額：1,000圓×10 + 5,000圓×7 + 10,000圓×3 = 75,000日圓', packed: false },
+      { id: 'item-8', category: '隨身：日幣現鈔與支付工具', name: '海外高回饋信用卡', note: 'VISA + JCB/Mastercard 各一張，開啟海外刷卡與 OTP 驗證', packed: false },
+      { id: 'item-9', category: '隨身：日幣現鈔與支付工具', name: '零錢包', note: '專門收納 100／500 日圓硬幣用（神社參拜、投幣機超實用）', packed: false },
+      // 隨身：交通卡與通訊上網
+      { id: 'item-10', category: '隨身：交通卡與通訊上網', name: '日本 5G eSIM（每日 2GB 方案 × 2 份）', note: '在台預先掃碼安裝，抵達關西機場後開啟數據漫遊', packed: false },
+      { id: 'item-11', category: '隨身：交通卡與通訊上網', name: '手機綁定日本交通卡', note: 'Apple Wallet 加入 ICOCA 或 Suica 並預先儲值', packed: false },
+      // 隨身：3C 電池與飛行用品
+      { id: 'item-12', category: '隨身：3C 電池與飛行用品', name: '行動電源（10,000mAh 以內）', note: '⚠️ 嚴禁託運！必須隨身登機，確認機身有清楚 Wh/mAh 標示', packed: false },
+      { id: 'item-13', category: '隨身：3C 電池與飛行用品', name: '充電線 & 多孔 USB 充電器', note: '日本 100V 雙平腳插座免轉接頭', packed: false },
+      { id: 'item-14', category: '隨身：3C 電池與飛行用品', name: 'Canon EOS M50 相機 & 備用鋰電池 & 記憶卡', note: '⚠️ 備用鋰電池僅限隨身攜帶，不可放託運行李', packed: false },
+      { id: 'item-15', category: '隨身：3C 電池與飛行用品', name: '電動牙刷 & 電動刮鬍刀（含充電器）', note: '內建鋰電池建議隨身；若帶手動刮鬍刀片則須託運', packed: false },
+      { id: 'item-16', category: '隨身：3C 電池與飛行用品', name: '耳機（AirPods）', note: '機上娛樂、高鐵車程使用', packed: false },
+      { id: 'item-17', category: '隨身：3C 電池與飛行用品', name: '手錶／飾品', note: '過安檢時留意金屬物品', packed: false },
+      { id: 'item-18', category: '隨身：3C 電池與飛行用品', name: '機上舒適用品', note: '口罩、眼罩／耳塞、頸枕、輕薄外套', packed: false },
+      // 隨身：100mL 以下液體與常備藥
+      { id: 'item-19', category: '隨身：100mL 以下液體與常備藥', name: '隨身小包小物', note: '面紙、濕紙巾、高保濕護唇膏、小鏡子', packed: false },
+      { id: 'item-20', category: '隨身：100mL 以下液體與常備藥', name: '隨身液體／消毒用品', note: '單瓶 100mL 以下，全部裝入 1 公升透明夾鏈袋', packed: false },
+      { id: 'item-21', category: '隨身：100mL 以下液體與常備藥', name: '常備個人藥品', note: '感冒藥、腸胃藥、止痛藥、暈車藥、OK 繃', packed: false },
+      // 託運：12月冬季保暖衣物與鞋類
+      { id: 'item-22', category: '託運：12月冬季保暖衣物與鞋類', name: '防風保暖大衣／羽絨外套', note: '12月京阪氣溫約 4°C～12°C，室內暖氣強建議洋蔥式穿法', packed: false },
+      { id: 'item-23', category: '託運：12月冬季保暖衣物與鞋類', name: '發熱衣 × 3～4 件', note: '建議帶極暖或一般發熱衣交替穿', packed: false },
+      { id: 'item-24', category: '託運：12月冬季保暖衣物與鞋類', name: '中層上衣 × 4 件 & 長褲 × 3 件', note: '好穿脫的針織衫或大學T', packed: false },
+      { id: 'item-25', category: '託運：12月冬季保暖衣物與鞋類', name: '貼身內衣褲（5 天份）', note: '可搭配免洗褲更省行李空間', packed: false },
+      { id: 'item-26', category: '託運：12月冬季保暖衣物與鞋類', name: '厚襪 × 5 雙 & 輕便睡衣', note: '京都寺廟部分需脫鞋參觀，穿好穿脫且無破損的襪子', packed: false },
+      { id: 'item-27', category: '託運：12月冬季保暖衣物與鞋類', name: '保暖配件（圍脖／圍巾、毛帽、觸控手套）', note: '早晚溫差大、嵐山或環球影城吹風必備', packed: false },
+      { id: 'item-28', category: '託運：12月冬季保暖衣物與鞋類', name: '好走的運動鞋／健走鞋', note: '務必穿已磨合習慣的鞋（日均步數 1.5 萬步以上）', packed: false },
+      // 託運：盥洗保養與化妝用品
+      { id: 'item-29', category: '託運：盥洗保養與化妝用品', name: '洗面乳', note: '可帶習慣的小條旅行裝', packed: false },
+      { id: 'item-30', category: '託運：盥洗保養與化妝用品', name: '旅行組牙膏／備用牙刷', note: '日本部分飯店響應環保不主動提供或刷頭較硬', packed: false },
+      { id: 'item-31', category: '託運：盥洗保養與化妝用品', name: '高保濕臉部保養', note: '化妝水、乳液／乳霜、護手霜（日本冬天極乾，超過 100mL 須託運）', packed: false },
+      { id: 'item-32', category: '託運：盥洗保養與化妝用品', name: '防曬、化妝品 & 卸妝用品', note: '瓶罐注意防漏封口', packed: false },
+      // 託運：收納分裝與其他實用物
+      { id: 'item-33', category: '託運：收納分裝與其他實用物', name: '自拍棒', note: '收合超過 25～60cm 須託運；若有藍牙遙控器電池請拆下隨身', packed: false },
+      { id: 'item-34', category: '託運：收納分裝與其他實用物', name: '行李收納袋 & 防水髒衣袋', note: '衣物壓縮袋可騰出伴手禮戰利品空間', packed: false },
+      { id: 'item-35', category: '託運：收納分裝與其他實用物', name: '摺疊晴雨傘 & 暖暖包', note: '暖暖包準備手握式與貼式（建議託運，勿大量隨身）', packed: false },
+      { id: 'item-36', category: '託運：收納分裝與其他實用物', name: '可折疊購物袋 & 備用大夾鏈袋', note: '日本塑膠袋需收費，隨身放一個購物袋超方便', packed: false }
+    ];
+
+    // ==========================================
+    // 2. 狀態管理與本機儲存
+    // ==========================================
+    let items = [];
+    let tripInfo = { ...DEFAULT_TRIP };
+    let currentTab = 'checklist';
+    let filterStatus = 'all';
+    let filterBag = 'all';
+    let searchQuery = '';
+    let remindHighlightMode = false;
+
+    function loadData() {
+      try {
+        const savedTrip = localStorage.getItem(STORAGE_KEY_TRIP);
+        if (savedTrip) tripInfo = { ...DEFAULT_TRIP, ...JSON.parse(savedTrip) };
+      } catch (e) { console.error(e); }
+
+      try {
+        const savedItems = localStorage.getItem(STORAGE_KEY_ITEMS);
+        if (savedItems) {
+          const parsed = JSON.parse(savedItems);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            items = parsed;
+            return;
+          }
+        }
+      } catch (e) { console.error(e); }
+
+      items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+      saveItems();
+    }
+
+    function saveItems() {
+      try { localStorage.setItem(STORAGE_KEY_ITEMS, JSON.stringify(items)); } catch (e) {}
+    }
+
+    function saveTrip() {
+      try { localStorage.setItem(STORAGE_KEY_TRIP, JSON.stringify(tripInfo)); } catch (e) {}
+    }
+
+    // ==========================================
+    // 3. 分頁切換與 UI 輔助工具
+    // ==========================================
+    window.switchTab = function(tabName) {
+      currentTab = tabName;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const activePanel = document.getElementById('tab-' + tabName);
+      if (activePanel) activePanel.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.className = 'nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-vermilion-600 font-bold transition cursor-pointer';
+        } else {
+          btn.className = 'nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-stone-400 hover:text-stone-600 font-medium transition cursor-pointer';
+        }
+      });
+
+      if (tabName === 'share') refreshShareOutputs();
+      if (tabName === 'install') renderEnvStatus();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    function escapeHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    let toastTimer = null;
+    function showToast(msg, type = 'success') {
+      const toast = document.getElementById('toast');
+      const icon = document.getElementById('toast-icon');
+      document.getElementById('toast-msg').textContent = msg;
+
+      if (type === 'warning') icon.className = 'fa-solid fa-bell text-amber-400';
+      else if (type === 'info') icon.className = 'fa-solid fa-circle-info text-sky-400';
+      else icon.className = 'fa-solid fa-circle-check text-emerald-400';
+
+      toast.classList.remove('opacity-0', '-translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', '-translate-y-2');
+      }, 2400);
+    }
+
+    function openConfirmModal({ title, desc, confirmText = '確定', onConfirm }) {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-desc').textContent = desc;
+      const confirmBtn = document.getElementById('modal-confirm');
+      confirmBtn.textContent = confirmText;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        confirmBtn.onclick = null;
+      };
+      document.getElementById('modal-cancel').onclick = cleanup;
+      modal.onclick = (e) => { if (e.target === modal) cleanup(); };
+      confirmBtn.onclick = () => { cleanup(); onConfirm(); };
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      const helper = document.getElementById('clipboard-helper');
+      helper.value = text;
+      helper.select();
+      helper.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast(successMsg || '已複製到剪貼簿！');
+      } catch (e) {
+        showToast('複製失敗，請手動選取文字複製', 'warning');
+      }
+    }
+
+    // ==========================================
+    // 4. 行程與倒數計時渲染
+    // ==========================================
+    function renderTripUI() {
+      document.title = tripInfo.title || DEFAULT_TRIP.title;
+      document.getElementById('header-title').textContent = tripInfo.title || DEFAULT_TRIP.title;
+      document.getElementById('header-dates').innerHTML = `<i class="fa-solid fa-torii-gate"></i><span>${escapeHTML(tripInfo.dates)}</span>`;
+      document.getElementById('trip-flight-display').innerHTML = `<i class="fa-solid fa-plane-departure mr-1.5"></i>${escapeHTML(tripInfo.flight)}`;
+      document.getElementById('trip-info-1').textContent = tripInfo.info1 || '未設定';
+      document.getElementById('trip-info-2').textContent = tripInfo.info2 || '未設定';
+      document.getElementById('trip-info-3').textContent = tripInfo.info3 || '未設定';
+      document.getElementById('trip-info-4').textContent = tripInfo.info4 || '未設定';
+
+      const dep = new Date(tripInfo.departureISO);
+      if (!isNaN(dep.getTime())) {
+        const m = dep.getMonth() + 1;
+        const d = dep.getDate();
+        const hh = String(dep.getHours()).padStart(2, '0');
+        const mm = String(dep.getMinutes()).padStart(2, '0');
+        document.getElementById('trip-countdown-label').innerHTML = `<i class="fa-regular fa-clock mr-1"></i>距離 ${m}/${d} ${hh}:${mm} 出發`;
+      }
+    }
+
+    function updateCountdown() {
+      const targetTime = new Date(tripInfo.departureISO || DEFAULT_TRIP.departureISO).getTime();
+      const diff = targetTime - Date.now();
+
+      const miniEl = document.getElementById('header-countdown-mini');
+      const statusEl = document.getElementById('trip-countdown-status');
+
+      if (isNaN(targetTime) || diff <= 0) {
+        document.getElementById('cd-days').textContent = '00';
+        document.getElementById('cd-hours').textContent = '00';
+        document.getElementById('cd-mins').textContent = '00';
+        document.getElementById('cd-secs').textContent = '00';
+        miniEl.textContent = '✈️ 祝旅途平安愉快！';
+        statusEl.textContent = '✈️ 已出發！祝旅途愉快';
+        return;
+      }
+
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff / 3600000) % 24);
+      const m = Math.floor((diff / 60000) % 60);
+      const s = Math.floor((diff / 1000) % 60);
+
+      document.getElementById('cd-days').textContent = String(d).padStart(2, '0');
+      document.getElementById('cd-hours').textContent = String(h).padStart(2, '0');
+      document.getElementById('cd-mins').textContent = String(m).padStart(2, '0');
+      document.getElementById('cd-secs').textContent = String(s).padStart(2, '0');
+
+      miniEl.textContent = `倒數 ${d}天 ${String(h).padStart(2, '0')}時 ${String(m).padStart(2, '0')}分`;
+      if (d === 0) statusEl.textContent = '🔥 今天就要出發！';
+      else if (d <= 5) statusEl.textContent = '⚡ 最後打包衝刺！';
+      else statusEl.textContent = '倒數計時中';
+    }
+
+    window.copyTripLine = function(key) {
+      if (tripInfo[key]) {
+        copyTextToClipboard(tripInfo[key], '已複製備忘內容！');
+      }
+    };
+
+    window.openTripModal = function() {
+      document.getElementById('trip-input-title').value = tripInfo.title || '';
+      document.getElementById('trip-input-dates').value = tripInfo.dates || '';
+      document.getElementById('trip-input-flight').value = tripInfo.flight || '';
+      document.getElementById('trip-input-departure').value = tripInfo.departureISO || '';
+      document.getElementById('trip-input-info1').value = tripInfo.info1 || '';
+      document.getElementById('trip-input-info2').value = tripInfo.info2 || '';
+      document.getElementById('trip-input-info3').value = tripInfo.info3 || '';
+      document.getElementById('trip-input-info4').value = tripInfo.info4 || '';
+
+      const modal = document.getElementById('trip-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
+    window.closeTripModal = function() {
+      const modal = document.getElementById('trip-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    document.getElementById('trip-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      tripInfo = {
+        title: document.getElementById('trip-input-title').value.trim() || DEFAULT_TRIP.title,
+        dates: document.getElementById('trip-input-dates').value.trim(),
+        flight: document.getElementById('trip-input-flight').value.trim(),
+        departureISO: document.getElementById('trip-input-departure').value || DEFAULT_TRIP.departureISO,
+        info1: document.getElementById('trip-input-info1').value.trim(),
+        info2: document.getElementById('trip-input-info2').value.trim(),
+        info3: document.getElementById('trip-input-info3').value.trim(),
+        info4: document.getElementById('trip-input-info4').value.trim()
+      };
+      saveTrip();
+      renderTripUI();
+      updateCountdown();
+      closeTripModal();
+      showToast('已更新行程資訊！');
+    });
+
+    // ==========================================
+    // 5. 行李清單渲染與互動（新增、勾選、編輯、刪除）
+    // ==========================================
+    function updateStats() {
+      const total = items.length;
+      const packed = items.filter(i => i.packed).length;
+      const unpacked = total - packed;
+      const percent = total === 0 ? 0 : Math.round((packed / total) * 100);
+
+      document.getElementById('header-progress-text').textContent = `${packed} / ${total} (${percent}%)`;
+      document.getElementById('header-progress-bar').style.width = `${percent}%`;
+      document.getElementById('count-all').textContent = total;
+      document.getElementById('count-unpacked').textContent = unpacked;
+      document.getElementById('count-packed').textContent = packed;
+    }
+
+    function renderChecklist() {
+      updateStats();
+      const container = document.getElementById('checklist-container');
+      const emptyState = document.getElementById('empty-state');
+      container.innerHTML = '';
+
+      const q = searchQuery.trim().toLowerCase();
+      let visibleCount = 0;
+
+      CATEGORIES_META.forEach(cat => {
+        if (filterBag !== 'all' && cat.type !== filterBag) return;
+
+        const catItems = items.filter(i => i.category === cat.id);
+        const filtered = catItems.filter(item => {
+          if (filterStatus === 'unpacked' && item.packed) return false;
+          if (filterStatus === 'packed' && !item.packed) return false;
+          if (q) {
+            const matchName = item.name.toLowerCase().includes(q);
+            const matchNote = (item.note || '').toLowerCase().includes(q);
+            if (!matchName && !matchNote) return false;
+          }
+          return true;
+        });
+
+        if (filtered.length === 0) return;
+        visibleCount += filtered.length;
+
+        const catPacked = catItems.filter(i => i.packed).length;
+        const card = document.createElement('section');
+        card.className = 'bg-white rounded-3xl p-4 shadow-xs border border-stone-200/80';
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-stone-100">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="w-7 h-7 rounded-xl ${cat.bg} ${cat.color} flex items-center justify-center shrink-0 text-xs">
+                <i class="fa-solid ${cat.icon}"></i>
+              </div>
+              <h3 class="text-xs sm:text-sm font-bold text-stone-800 truncate">${escapeHTML(cat.id)}</h3>
+            </div>
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0 ${catPacked === catItems.length ? 'bg-emerald-50 text-emerald-700' : 'bg-stone-100 text-stone-500'}">
+              ${catPacked}/${catItems.length}
+            </span>
+          </div>
+        `;
+
+        const list = document.createElement('div');
+        list.className = 'space-y-2';
+
+        filtered.forEach(item => {
+          const isUnpacked = !item.packed;
+          const highlightCls = (remindHighlightMode && isUnpacked) ? 'unpacked-highlight' : '';
+          const stateCls = item.packed
+            ? 'bg-stone-50/80 border-stone-200/60 opacity-70'
+            : 'bg-white border-stone-200 hover:border-stone-300';
+
+          const row = document.createElement('div');
+          row.className = `rounded-2xl border p-3 transition-all ${stateCls} ${highlightCls}`;
+
+          const remindBadge = (remindHighlightMode && isUnpacked)
+            ? `<span class="inline-block ml-1.5 px-1.5 py-0.5 rounded-md bg-amber-500 text-white text-[10px] font-bold align-middle">未帶</span>`
+            : '';
+
+          const noteHTML = item.note
+            ? `<p class="text-[11px] sm:text-xs text-stone-500 mt-0.5 leading-relaxed break-words ${item.packed ? 'line-through text-stone-400' : ''}">${escapeHTML(item.note)}</p>`
+            : '';
+
+          row.innerHTML = `
+            <div class="flex items-start gap-3">
+              <button type="button" onclick="togglePack('${item.id}')" aria-label="勾選 ${escapeHTML(item.name)}"
+                class="check-pop mt-0.5 w-6 h-6 rounded-lg flex items-center justify-center shrink-0 border-2 cursor-pointer ${
+                  item.packed
+                    ? 'bg-matcha-600 border-matcha-600 text-white'
+                    : 'bg-white border-stone-300 text-transparent'
+                }">
+                <i class="fa-solid fa-check text-xs"></i>
+              </button>
+
+              <div onclick="togglePack('${item.id}')" class="flex-1 min-w-0 cursor-pointer select-none">
+                <div class="text-sm font-semibold leading-snug break-words ${item.packed ? 'line-through text-stone-400' : 'text-stone-800'}">
+                  ${escapeHTML(item.name)}${remindBadge}
+                </div>
+                ${noteHTML}
+              </div>
+
+              <div class="flex items-center gap-0.5 shrink-0">
+                <button type="button" onclick="openEditItemModal('${item.id}')" title="編輯" class="w-8 h-8 rounded-xl text-stone-400 hover:text-indigojp-700 hover:bg-stone-100 flex items-center justify-center cursor-pointer">
+                  <i class="fa-solid fa-pen text-xs"></i>
+                </button>
+                <button type="button" onclick="deleteItem('${item.id}')" title="刪除" class="w-8 h-8 rounded-xl text-stone-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center cursor-pointer">
+                  <i class="fa-solid fa-trash-can text-xs"></i>
+                </button>
+              </div>
+            </div>
+          `;
+          list.appendChild(row);
+        });
+
+        card.appendChild(list);
+        container.appendChild(card);
+      });
+
+      emptyState.classList.toggle('hidden', visibleCount > 0);
+    }
+
+    window.togglePack = function(id) {
+      const target = items.find(i => i.id === id);
+      if (!target) return;
+      target.packed = !target.packed;
+      saveItems();
+      renderChecklist();
+    };
+
+    window.openAddItemModal = function() {
+      document.getElementById('item-modal-title').innerHTML = `<span class="w-8 h-8 rounded-xl bg-vermilion-50 text-vermilion-600 flex items-center justify-center text-sm"><i class="fa-solid fa-plus"></i></span><span>新增必帶物品</span>`;
+      document.getElementById('item-form-id').value = '';
+      document.getElementById('item-form-name').value = '';
+      document.getElementById('item-form-category').value = '自訂新增項目';
+      document.getElementById('item-form-note').value = '';
+      document.getElementById('item-form-submit').textContent = '加入清單';
+
+      const modal = document.getElementById('item-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('item-form-name').focus(), 100);
+    };
+
+    window.openEditItemModal = function(id) {
+      const target = items.find(i => i.id === id);
+      if (!target) return;
+      document.getElementById('item-modal-title').innerHTML = `<span class="w-8 h-8 rounded-xl bg-indigojp-50 text-indigojp-700 flex items-center justify-center text-sm"><i class="fa-solid fa-pen"></i></span><span>編輯物品內容</span>`;
+      document.getElementById('item-form-id').value = target.id;
+      document.getElementById('item-form-name').value = target.name;
+      document.getElementById('item-form-category').value = target.category;
+      document.getElementById('item-form-note').value = target.note || '';
+      document.getElementById('item-form-submit').textContent = '儲存變更';
+
+      const modal = document.getElementById('item-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
+    window.closeItemModal = function() {
+      const modal = document.getElementById('item-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    document.getElementById('item-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('item-form-id').value;
+      const name = document.getElementById('item-form-name').value.trim();
+      const category = document.getElementById('item-form-category').value;
+      const note = document.getElementById('item-form-note').value.trim();
+      if (!name) return;
+
+      if (id) {
+        const target = items.find(i => i.id === id);
+        if (target) {
+          target.name = name;
+          target.category = category;
+          target.note = note;
+          showToast('已更新物品內容');
+        }
+      } else {
+        items.unshift({
+          id: 'custom-' + Date.now(),
+          category,
+          name,
+          note,
+          packed: false
+        });
+        if (filterStatus === 'packed') setStatusFilter('all');
+        showToast(`已加入「${name}」`);
+      }
+
+      saveItems();
+      renderChecklist();
+      closeItemModal();
+    });
+
+    window.deleteItem = function(id) {
+      const target = items.find(i => i.id === id);
+      if (!target) return;
+      openConfirmModal({
+        title: '刪除攜帶物品',
+        desc: `確定要從清單中移除「${target.name}」嗎？`,
+        confirmText: '確定刪除',
+        onConfirm: () => {
+          items = items.filter(i => i.id !== id);
+          saveItems();
+          renderChecklist();
+          showToast(`已刪除「${target.name}」`, 'info');
+        }
+      });
+    };
+
+    // 篩選控制
+    function setStatusFilter(status) {
+      filterStatus = status;
+      document.querySelectorAll('.status-tab').forEach(btn => {
+        if (btn.dataset.status === status) {
+          btn.className = 'status-tab px-2.5 py-1.5 rounded-xl bg-white text-stone-800 font-bold shadow-xs transition cursor-pointer';
+        } else {
+          btn.className = 'status-tab px-2.5 py-1.5 rounded-xl text-stone-600 transition cursor-pointer';
+        }
+      });
+      renderChecklist();
+    }
+
+    function setBagFilter(bag) {
+      filterBag = bag;
+      document.querySelectorAll('.bag-tab').forEach(btn => {
+        if (btn.dataset.bag === bag) {
+          btn.className = 'bag-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigojp-700 text-white shrink-0 transition cursor-pointer';
+        } else {
+          btn.className = 'bag-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 shrink-0 transition cursor-pointer';
+        }
+      });
+      renderChecklist();
+    }
+
+    document.querySelectorAll('.status-tab').forEach(b => b.addEventListener('click', () => setStatusFilter(b.dataset.status)));
+    document.querySelectorAll('.bag-tab').forEach(b => b.addEventListener('click', () => setBagFilter(b.dataset.bag)));
+
+    const remindBtn = document.getElementById('btn-remind-mode');
+    remindBtn.addEventListener('click', () => {
+      remindHighlightMode = !remindHighlightMode;
+      if (remindHighlightMode) {
+        remindBtn.className = 'px-3 py-1.5 rounded-2xl border border-amber-500 bg-amber-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition cursor-pointer';
+        remindBtn.innerHTML = '<i class="fa-solid fa-bell animate-bounce"></i><span>提醒模式中</span>';
+        setStatusFilter('unpacked');
+        showToast('已開啟未打包提醒高亮模式！', 'warning');
+      } else {
+        remindBtn.className = 'px-3 py-1.5 rounded-2xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer';
+        remindBtn.innerHTML = '<i class="fa-solid fa-bell text-amber-500"></i><span>未打包提醒</span>';
+        setStatusFilter('all');
+      }
+    });
+
+    const searchInput = document.getElementById('search-input');
+    const clearSearchBtn = document.getElementById('clear-search');
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      clearSearchBtn.classList.toggle('hidden', searchQuery.length === 0);
+      renderChecklist();
+    });
+    clearSearchBtn.addEventListener('click', () => {
+      searchQuery = '';
+      searchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      renderChecklist();
+    });
+
+    window.resetFilters = function() {
+      searchQuery = '';
+      searchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      remindHighlightMode = false;
+      remindBtn.className = 'px-3 py-1.5 rounded-2xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer';
+      remindBtn.innerHTML = '<i class="fa-solid fa-bell text-amber-500"></i><span>未打包提醒</span>';
+      setBagFilter('all');
+      setStatusFilter('all');
+    };
+
+    // ==========================================
+    // 6. 分享、同步碼、LINE 匯出與獨立 App 下載
+    // ==========================================
+    function encodePayload(obj) {
+      const json = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(json);
+      let bin = '';
+      bytes.forEach(b => { bin += String.fromCharCode(b); });
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function decodePayload(code) {
+      let str = code.trim();
+      if (str.includes('#share=')) str = str.split('#share=')[1];
+      str = str.replace(/-/g, '+').replace(/_/g, '/');
+      while (str.length % 4) str += '=';
+      const bin = atob(str);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
+
+    function maskPrivacyText(text) {
+      return String(text || '')
+        .replace(/06196033/g, '********')
+        .replace(/ERPBNE/g, '******')
+        .replace(/訂位代號[：:]\s*[A-Za-z0-9]+/g, '訂位代號：******');
+    }
+
+    function buildSharePayload() {
+      const includePacked = document.getElementById('opt-include-packed').checked;
+      const privacyMode = document.getElementById('opt-privacy-mode').checked;
+
+      const tripData = { ...tripInfo };
+      if (privacyMode) {
+        tripData.info1 = maskPrivacyText(tripData.info1);
+        tripData.info2 = maskPrivacyText(tripData.info2);
+      }
+
+      const listData = items.map(i => ({
+        c: i.category,
+        n: i.name,
+        t: privacyMode ? maskPrivacyText(i.note || '') : (i.note || ''),
+        p: includePacked ? (i.packed ? 1 : 0) : 0
+      }));
+
+      return { v: 1, trip: tripData, list: listData };
+    }
+
+    window.refreshShareOutputs = function() {
+      try {
+        const code = encodePayload(buildSharePayload());
+        document.getElementById('share-code-output').value = code;
+      } catch (e) {
+        console.error(e);
+      }
+    };
+
+    function getShareUrl() {
+      const code = document.getElementById('share-code-output').value || encodePayload(buildSharePayload());
+      const base = window.location.href.split('#')[0];
+      return `${base}#share=${code}`;
+    }
+
+    // LINE 未打包提醒複製
+    document.getElementById('btn-copy-line').addEventListener('click', () => {
+      const unpacked = items.filter(i => !i.packed);
+      const total = items.length;
+      const packed = total - unpacked.length;
+
+      const lines = [
+        `🇯🇵 【${tripInfo.title}】`,
+        `📅 ${tripInfo.dates}（${tripInfo.flight}）`,
+        `📦 目前進度：已打包 ${packed}/${total} 項`,
+        ''
+      ];
+
+      if (unpacked.length === 0) {
+        lines.push('🎉 太棒了！所有必帶物品都已經打包完成囉！');
+      } else {
+        lines.push(`⚠️ 尚未打包項目（共 ${unpacked.length} 項）：`);
+        CATEGORIES_META.forEach(cat => {
+          const catUnpacked = unpacked.filter(i => i.category === cat.id);
+          if (catUnpacked.length > 0) {
+            lines.push(`\n▸ ${cat.id}`);
+            catUnpacked.forEach(item => {
+              const noteStr = item.note ? `（${item.note}）` : '';
+              lines.push(`  ▫️ ${item.name}${noteStr}`);
+            });
+          }
+        });
+      }
+      copyTextToClipboard(lines.join('\n'), '已複製未打包清單，可直接貼到 LINE！');
+    });
+
+    // 原生分享按鈕
+    document.getElementById('btn-native-share').addEventListener('click', async () => {
+      refreshShareOutputs();
+      const url = getShareUrl();
+      if (navigator.share && window.location.protocol.startsWith('http')) {
+        try {
+          await navigator.share({
+            title: tripInfo.title,
+            text: `分享給你「${tripInfo.title}」行李清單 App！`,
+            url: url
+          });
+          return;
+        } catch (err) {
+          if (err.name === 'AbortError') return;
+        }
+      }
+      copyTextToClipboard(url, '已複製專屬分享連結，可貼到 LINE 傳給好友！');
+    });
+
+    document.getElementById('btn-copy-share-link').addEventListener('click', () => {
+      refreshShareOutputs();
+      copyTextToClipboard(getShareUrl(), '已複製專屬同步連結！');
+    });
+
+    document.getElementById('btn-copy-share-code').addEventListener('click', () => {
+      refreshShareOutputs();
+      const code = document.getElementById('share-code-output').value;
+      copyTextToClipboard(code, '已複製清單分享碼！');
+    });
+
+    // 匯入分享碼
+    function applyImportedData(payload) {
+      if (!payload || !Array.isArray(payload.list)) {
+        showToast('分享碼格式不正確，請確認有完整複製', 'warning');
+        return;
+      }
+      openConfirmModal({
+        title: '匯入分享的行李清單',
+        desc: `即將載入「${payload.trip?.title || '分享清單'}」（共 ${payload.list.length} 項物品），這會覆蓋您目前的清單，確定要匯入嗎？`,
+        confirmText: '確定匯入',
+        onConfirm: () => {
+          if (payload.trip) {
+            tripInfo = { ...DEFAULT_TRIP, ...payload.trip };
+            saveTrip();
+          }
+          items = payload.list.map((it, idx) => ({
+            id: 'imp-' + Date.now() + '-' + idx,
+            category: it.c || '自訂新增項目',
+            name: it.n || '未命名物品',
+            note: it.t || '',
+            packed: Boolean(it.p)
+          }));
+          saveItems();
+          renderTripUI();
+          renderChecklist();
+          updateCountdown();
+          document.getElementById('share-code-input').value = '';
+          if (window.location.hash.startsWith('#share=')) {
+            history.replaceState(null, '', window.location.pathname + window.location.search);
+          }
+          switchTab('checklist');
+          showToast('已成功匯入同步清單！');
+        }
+      });
+    }
+
+    document.getElementById('btn-import-share').addEventListener('click', () => {
+      const raw = document.getElementById('share-code-input').value.trim();
+      if (!raw) {
+        showToast('請先貼上分享碼或連結喔！', 'warning');
+        return;
+      }
+      try {
+        const data = decodePayload(raw);
+        applyImportedData(data);
+      } catch (e) {
+        showToast('無法解析分享碼，請確認是否複製完整', 'warning');
+      }
+    });
+
+    // 下載乾淨獨立的 index.html 檔案
+    document.getElementById('btn-download-app').addEventListener('click', () => {
+      try {
+        const clone = document.documentElement.cloneNode(true);
+        // 清除動態清單與暫時狀態，確保下載後的檔案乾淨可重新初始化
+        const listEl = clone.querySelector('#checklist-container');
+        if (listEl) listEl.innerHTML = '';
+        clone.querySelectorAll('.tab-panel').forEach((p, idx) => {
+          if (idx === 0) p.classList.remove('hidden');
+          else p.classList.add('hidden');
+        });
+        const htmlContent = '<!DOCTYPE html>\n' + clone.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'index.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('已下載獨立 App 檔案 (index.html)！');
+      } catch (e) {
+        showToast('下載失敗，請稍後再試', 'warning');
+      }
+    });
+
+    // ==========================================
+    // 7. 桌面安裝環境偵測 & 資料重置管理
+    // ==========================================
+    function renderEnvStatus() {
+      const card = document.getElementById('env-status-card');
+      const isEmbedded = window.self !== window.top;
+      const isHttps = window.location.protocol === 'https:';
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+
+      if (isStandalone) {
+        card.className = 'rounded-3xl p-4 border text-xs space-y-1 bg-emerald-50 border-emerald-200 text-emerald-800';
+        card.innerHTML = `
+          <div class="font-bold flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-emerald-600"></i> 您已成功以「桌面 App 模式」開啟！</div>
+          <p class="leading-relaxed">現在享有全螢幕操作體驗，資料皆安全保存在您的手機中。</p>
+        `;
+      } else if (isEmbedded || !isHttps) {
+        card.className = 'rounded-3xl p-4 border text-xs space-y-1 bg-rose-50 border-rose-200 text-rose-800';
+        card.innerHTML = `
+          <div class="font-bold flex items-center gap-1.5"><i class="fa-solid fa-circle-exclamation text-rose-600"></i> 目前為預覽視窗或本機開啟（暫無法直接加入桌面）</div>
+          <p class="leading-relaxed">手機系統規定必須先將 <strong>index.html</strong> 上傳至免費網頁空間取得 <strong>https:// 公開網址</strong>，再用 Safari 或 Chrome 打開就能一鍵安裝到手機桌面！</p>
+        `;
+      } else {
+        card.className = 'rounded-3xl p-4 border text-xs space-y-1 bg-sky-50 border-sky-200 text-sky-800';
+        card.innerHTML = `
+          <div class="font-bold flex items-center gap-1.5"><i class="fa-solid fa-check-double text-sky-600"></i> 目前網址已支援安裝到手機桌面！</div>
+          <p class="leading-relaxed">請依照下方 iPhone 或 Android 步驟，將這個 App 加入手機主畫面。</p>
+        `;
+      }
+    }
+
+    document.getElementById('btn-uncheck-all').addEventListener('click', () => {
+      openConfirmModal({
+        title: '全部取消勾選',
+        desc: '會清空所有項目的已打包勾選狀態（保留您自訂新增的物品），確定嗎？',
+        confirmText: '全部取消',
+        onConfirm: () => {
+          items.forEach(i => { i.packed = false; });
+          saveItems();
+          renderChecklist();
+          showToast('已全部設為未打包', 'info');
+        }
+      });
+    });
+
+    document.getElementById('btn-restore-default').addEventListener('click', () => {
+      openConfirmModal({
+        title: '還原預設完整清單',
+        desc: '這會還原回最初的 36 項京阪自由行必帶清單與預設行程設定，確定要還原嗎？',
+        confirmText: '還原預設',
+        onConfirm: () => {
+          items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+          tripInfo = { ...DEFAULT_TRIP };
+          saveItems();
+          saveTrip();
+          renderTripUI();
+          renderChecklist();
+          updateCountdown();
+          showToast('已還原為預設京阪清單！');
+        }
+      });
+    });
+
+    // ==========================================
+    // 8. 啟動初始化與網址分享自動偵測
+    // ==========================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadData();
+      renderTripUI();
+      renderChecklist();
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+
+      if (window.location.hash && window.location.hash.startsWith('#share=')) {
+        try {
+          const payload = decodePayload(window.location.hash);
+          applyImportedData(payload);
+        } catch (e) {
+          console.error('解析分享連結失敗:', e);
+        }
+      }
+    });
+  </script>
+
+</body></html>
