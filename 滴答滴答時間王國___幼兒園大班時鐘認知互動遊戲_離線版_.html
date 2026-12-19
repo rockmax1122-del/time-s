@@ -1,0 +1,2702 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>滴答滴答時間王國 — 幼兒園大班時鐘認知互動遊戲（離線版）</title>
+  <style>
+    :root {
+      --bg-sky: #FFF9EC;
+      --bg-card: #FFFFFF;
+      --primary-yellow: #FFB703;
+      --primary-orange: #FB8500;
+      --hour-red: #EE4266;
+      --hour-red-light: #FFE5EC;
+      --min-blue: #118AB2;
+      --min-blue-light: #E0F4FF;
+      --success-green: #06D6A0;
+      --success-green-light: #E3FCEF;
+      --purple-magic: #7209B7;
+      --purple-light: #F3E8FF;
+      --text-dark: #2B2D42;
+      --text-muted: #5C6378;
+      --border-soft: #E9ECEF;
+      --shadow-card: 0 8px 24px rgba(43, 45, 66, 0.08);
+      --shadow-btn: 0 5px 0 rgba(0, 0, 0, 0.14);
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: "PingFang TC", "Microsoft JhengHei", "Heiti TC", "Noto Sans TC", "Inter", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top left, #FFF4D6 0%, #FFF9EC 45%, #EBF8FF 100%);
+      color: var(--text-dark);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    /* Header & Top Bar */
+    .app-header {
+      background: linear-gradient(135deg, #FF9F1C 0%, #FFBF69 100%);
+      padding: 12px 16px;
+      box-shadow: 0 4px 16px rgba(251, 133, 0, 0.2);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+       flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #fff;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      background: #fff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.12);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: clamp(1.15rem, 2.5vw, 1.45rem);
+      font-weight: 900;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-text p {
+      font-size: 0.78rem;
+      background: rgba(255, 255, 255, 0.25);
+      padding: 1px 8px;
+      border-radius: 999px;
+      display: inline-block;
+      font-weight: 700;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: #FFF;
+      color: #D97706;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.95rem;
+      box-shadow: 0 3px 0 rgba(0,0,0,0.1);
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.92);
+      border: 2px solid #fff;
+      color: var(--text-dark);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 3px 0 rgba(0,0,0,0.1);
+      transition: transform 0.12s, background 0.2s;
+    }
+
+    .icon-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(0,0,0,0.1);
+    }
+
+    .icon-btn.off {
+      background: rgba(255,255,255,0.55);
+      color: #6C757D;
+    }
+
+    /* Navigation Tabs */
+    .nav-bar {
+      max-width: 1120px;
+      width: 100%;
+      margin: 14px auto 0;
+      padding: 0 14px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .nav-tab {
+      background: #FFFFFF;
+      border: 3px solid #E2E8F0;
+      border-radius: var(--radius-lg);
+      padding: 10px 8px;
+      font-size: clamp(0.85rem, 2vw, 1.05rem);
+      font-weight: 900;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: var(--shadow-btn);
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .nav-tab:hover {
+      border-color: #CBD5E1;
+      transform: translateY(-1px);
+    }
+
+    .nav-tab.active-learn {
+      background: #FFF0F3;
+      border-color: var(--hour-red);
+      color: var(--hour-red);
+    }
+
+    .nav-tab.active-game {
+      background: #E0F4FF;
+      border-color: var(--min-blue);
+      color: var(--min-blue);
+    }
+
+    .nav-tab.active-sandbox {
+      background: #E3FCEF;
+      border-color: #059669;
+      color: #047857;
+    }
+
+    .nav-tab.active-rewards {
+      background: #FEF3C7;
+      border-color: #D97706;
+      color: #B45309;
+    }
+
+    /* Main Content Container */
+    .main-container {
+      max-width: 1120px;
+      width: 100%;
+      margin: 14px auto 28px;
+      padding: 0 14px;
+      flex: 1;
+    }
+
+    .view-panel {
+      display: none;
+      animation: fadeIn 0.25s ease-out;
+    }
+
+    .view-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Two-column layout for Clock + Interactive Area */
+    .split-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .split-layout {
+        grid-template-columns: 1fr;
+      }
+      .nav-bar {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-xl);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+      border: 3px solid #F1F5F9;
+    }
+
+    /* Clock Container & SVG Styling */
+    .clock-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .clock-svg-wrap {
+      width: 100%;
+      max-width: 360px;
+      aspect-ratio: 1 / 1;
+      position: relative;
+      touch-action: none;
+    }
+
+    .clock-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.1));
+    }
+
+    .hand-interactive {
+      cursor: grab;
+      transition: filter 0.15s;
+    }
+
+    .hand-interactive:active {
+      cursor: grabbing;
+    }
+
+    /* Legend Badges under Clock */
+    .hand-legend {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .legend-badge {
+      flex: 1;
+      min-width: 135px;
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      font-weight: 800;
+      font-size: 0.88rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 2px solid transparent;
+    }
+
+    .legend-hour {
+      background: var(--hour-red-light);
+      color: #C9184A;
+      border-color: #FFCCD5;
+    }
+
+    .legend-min {
+      background: var(--min-blue-light);
+      color: #073B4C;
+      border-color: #BAE6FD;
+    }
+
+    /* Digital Readout Box */
+    .digital-display-wrap {
+      margin-top: 12px;
+      background: #1E293B;
+      color: #fff;
+      padding: 8px 20px;
+      border-radius: 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      border: 4px solid #334155;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.5);
+    }
+
+    .digital-hour {
+      color: #FF758F;
+      font-size: 1.7rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .digital-colon {
+      color: #FACC15;
+      font-size: 1.6rem;
+      font-weight: 900;
+      animation: blink 1.2s infinite;
+    }
+
+    .digital-min {
+      color: #38BDF8;
+      font-size: 1.7rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    /* Lesson Sub-tabs */
+    .lesson-steps {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .step-btn {
+      flex: 1;
+      min-width: 110px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 2px solid #E2E8F0;
+      background: #F8FAFC;
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .step-btn.active {
+      background: var(--hour-red);
+      color: #fff;
+      border-color: var(--hour-red);
+      box-shadow: 0 4px 0 #B91C1C;
+    }
+
+    /* Comparison Cards in Lesson */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 14px 0;
+    }
+
+    @media (max-width: 520px) {
+      .compare-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .hand-card {
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      border: 3px solid;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      position: relative;
+    }
+
+    .hand-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .hand-card-hour {
+      background: #FFF5F7;
+      border-color: var(--hour-red);
+    }
+
+    .hand-card-min {
+      background: #F0F9FF;
+      border-color: var(--min-blue);
+    }
+
+    .hand-card h3 {
+      font-size: 1.15rem;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hand-card ul {
+      list-style: none;
+      font-size: 0.94rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    /* Action Buttons */
+    .btn {
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 11px 16px;
+      font-weight: 900;
+      font-size: 1rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      box-shadow: var(--shadow-btn);
+      transition: transform 0.1s, filter 0.15s;
+      font-family: inherit;
+    }
+
+    .btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(0,0,0,0.14);
+    }
+
+    .btn-red {
+      background: var(--hour-red);
+      color: #fff;
+    }
+
+    .btn-blue {
+      background: var(--min-blue);
+      color: #fff;
+    }
+
+    .btn-yellow {
+      background: var(--primary-yellow);
+      color: #1E293B;
+    }
+
+    .btn-green {
+      background: var(--success-green);
+      color: #064E3B;
+    }
+
+    .btn-purple {
+      background: var(--purple-magic);
+      color: #fff;
+    }
+
+    .btn-outline {
+      background: #F8FAFC;
+      border: 2px solid #CBD5E1;
+      color: var(--text-dark);
+    }
+
+    /* Difficulty Selector */
+    .difficulty-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .diff-btn {
+      padding: 12px 10px;
+      border-radius: var(--radius-lg);
+      border: 3px solid #E2E8F0;
+      background: #fff;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+      box-shadow: var(--shadow-btn);
+    }
+
+    .diff-btn .diff-title {
+      font-size: 1.05rem;
+      font-weight: 900;
+      display: block;
+    }
+
+    .diff-btn .diff-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-top: 2px;
+      display: block;
+    }
+
+    .diff-btn.active-easy {
+      background: #ECFDF5;
+      border-color: #10B981;
+      color: #047857;
+    }
+
+    .diff-btn.active-medium {
+      background: #FEF3C7;
+      border-color: #F59E0B;
+      color: #B45309;
+    }
+
+    .diff-btn.active-hard {
+      background: #FCE7F3;
+      border-color: #EC4899;
+      color: #BE185D;
+    }
+
+    /* Game Question Area */
+    .question-banner {
+      background: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%);
+      border: 3px solid #7DD3FC;
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    .question-tag {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 900;
+      background: var(--min-blue);
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .question-text {
+      font-size: clamp(1.1rem, 2.2vw, 1.35rem);
+      font-weight: 900;
+      color: #0F172A;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .option-btn {
+      background: #FFFFFF;
+      border: 3px solid #CBD5E1;
+      border-radius: var(--radius-lg);
+      padding: 16px 12px;
+      font-size: clamp(1.15rem, 2.5vw, 1.4rem);
+      font-weight: 900;
+      color: var(--text-dark);
+      cursor: pointer;
+      box-shadow: var(--shadow-btn);
+      transition: all 0.15s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--min-blue);
+      background: #F8FAFC;
+      transform: translateY(-2px);
+    }
+
+    .option-btn.correct {
+      background: #D1FAE5;
+      border-color: #059669;
+      color: #065F46;
+    }
+
+    .option-btn.wrong {
+      background: #FFE4E6;
+      border-color: #E11D48;
+      color: #9F1239;
+    }
+
+    /* Dial Control Pad for "Set the Clock" mode & Sandbox */
+    .dial-controls {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .dial-group {
+      padding: 12px;
+      border-radius: var(--radius-md);
+      text-align: center;
+    }
+
+    .dial-group-hour {
+      background: var(--hour-red-light);
+      border: 2px solid #FDA4AF;
+    }
+
+    .dial-group-min {
+      background: var(--min-blue-light);
+      border: 2px solid #7DD3FC;
+    }
+
+    .dial-group-title {
+      font-weight: 900;
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .dial-btn-row {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .mini-btn {
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 900;
+      font-size: 0.9rem;
+      cursor: pointer;
+      box-shadow: 0 3px 0 rgba(0,0,0,0.15);
+    }
+
+    .mini-btn:active {
+      transform: translateY(2px);
+    }
+
+    /* Feedback Box */
+    .feedback-box {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      font-weight: 800;
+      font-size: 1rem;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .feedback-box.show {
+      display: flex;
+    }
+
+    .feedback-box.success {
+      background: var(--success-green-light);
+      border: 3px solid #10B981;
+      color: #065F46;
+    }
+
+    .feedback-box.retry {
+      background: #FEF3C7;
+      border: 3px solid #F59E0B;
+      color: #92400E;
+    }
+
+    /* Progress Dots */
+    .progress-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .progress-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .p-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #E2E8F0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.8rem;
+      color: #64748B;
+      border: 2px solid #CBD5E1;
+    }
+
+    .p-dot.current {
+      border-color: var(--min-blue);
+      background: #E0F2FE;
+      color: var(--min-blue);
+      transform: scale(1.1);
+    }
+
+    .p-dot.done {
+      background: #FEF08A;
+      border-color: #EAB308;
+      color: #CA8A04;
+    }
+
+    /* Stickers Grid */
+    .sticker-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .sticker-card {
+      background: #F8FAFC;
+      border: 3px dashed #CBD5E1;
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      text-align: center;
+      transition: all 0.2s;
+    }
+
+    .sticker-card.unlocked {
+      background: linear-gradient(180deg, #FFFFFF 0%, #FEF9C3 100%);
+      border: 3px solid #FACC15;
+      box-shadow: 0 6px 16px rgba(234, 179, 8, 0.18);
+    }
+
+    .sticker-emoji {
+      font-size: 3rem;
+      margin-bottom: 8px;
+      display: inline-block;
+      filter: grayscale(1) opacity(0.35);
+      transition: transform 0.3s, filter 0.3s;
+    }
+
+    .sticker-card.unlocked .sticker-emoji {
+      filter: none;
+    }
+
+    .sticker-card.unlocked:hover .sticker-emoji {
+      transform: scale(1.15) rotate(6deg);
+    }
+
+    /* Modal Dialog */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #fff;
+      border-radius: var(--radius-xl);
+      max-width: 440px;
+      width: 100%;
+      padding: 24px;
+      text-align: center;
+      border: 4px solid var(--primary-yellow);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    .helper-toggle-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      justify-content: center;
+    }
+
+    .chip-toggle {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.83rem;
+      font-weight: 800;
+      border: 2px solid #CBD5E1;
+      background: #fff;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+
+    .chip-toggle.on {
+      background: #EFF6FF;
+      border-color: var(--min-blue);
+      color: var(--min-blue);
+    }
+
+    .mascot-speech {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #FFFBEB;
+      border: 2px solid #FDE68A;
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      margin-top: 12px;
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: #78350F;
+    }
+
+    .mascot-avatar {
+      font-size: 2rem;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-title">
+        <div class="brand-icon" aria-hidden="true">⏰</div>
+        <div class="brand-text">
+          <h1>滴答時間王國</h1>
+          <p>幼兒園大班・時鐘認知離線小遊戲</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="stat-pill" title="累積獲得的星星">
+          <span>⭐</span>
+          <span id="starCountText">0</span>
+          <span>顆星</span>
+        </div>
+        <button type="button" id="btnToggleVoice" class="icon-btn" title="切換語音朗讀">
+          <span id="voiceIcon">🗣️</span>
+          <span id="voiceLabel">語音開</span>
+        </button>
+        <button type="button" id="btnToggleSound" class="icon-btn" title="切換音效">
+          <span id="soundIcon">🔊</span>
+          <span id="soundLabel">音效開</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Navigation Tabs -->
+  <nav class="nav-bar" aria-label="主要功能選單">
+    <button type="button" class="nav-tab active-learn" id="tabBtnLearn" data-target="learn">
+      <span>📚</span>
+      <span>認識時針分針</span>
+    </button>
+    <button type="button" class="nav-tab" id="tabBtnGame" data-target="game">
+      <span>🎮</span>
+      <span>闖關大挑戰</span>
+    </button>
+    <button type="button" class="nav-tab" id="tabBtnSandbox" data-target="sandbox">
+      <span>🧭</span>
+      <span>自由撥時鐘</span>
+    </button>
+    <button type="button" class="nav-tab" id="tabBtnRewards" data-target="rewards">
+      <span>🏆</span>
+      <span>星星貼紙簿</span>
+    </button>
+  </nav>
+
+  <!-- Main Workspace -->
+  <main class="main-container">
+    <div class="split-layout" id="clockWorkspace">
+
+      <!-- Left Column: Interactive SVG Analog Clock (Shared across Learn, Game, Sandbox) -->
+      <section class="card clock-stage" aria-label="互動式時鐘面板">
+        <div class="clock-svg-wrap" id="clockContainer">
+          <svg id="analogClockSvg" class="clock-svg" viewBox="0 0 400 400" aria-label="互動時鐘">
+            <defs>
+              <radialGradient id="clockFaceGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#FFFFFF" />
+                <stop offset="92%" stop-color="#FFFDF7" />
+                <stop offset="100%" stop-color="#F1F5F9" />
+              </radialGradient>
+              <filter id="handShadow" x="-20%" y="-20%" width="140%" height="140%">
+                <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#000000" flood-opacity="0.22" />
+              </filter>
+            </defs>
+
+            <!-- Outer Rim -->
+            <circle cx="200" cy="200" r="186" fill="#FFB703" stroke="#FB8500" stroke-width="8" />
+            <circle cx="200" cy="200" r="172" fill="url(#clockFaceGrad)" stroke="#E2E8F0" stroke-width="3" />
+
+            <!-- Hour Sector Highlight (Pizza slice showing which hour zone the short hand is in) -->
+            <path id="hourZoneSector" d="" fill="rgba(238, 66, 102, 0.14)" stroke="rgba(238, 66, 102, 0.35)" stroke-width="1.5" stroke-dasharray="4 4" />
+
+            <!-- Minute Sweep Arc (Shows minutes elapsed from 12 o'clock) -->
+            <path id="minuteSweepArc" d="" fill="rgba(17, 138, 178, 0.12)" />
+
+            <!-- Dynamic Ticks & Numbers Groups -->
+            <g id="minuteOuterRingGroup"></g>
+            <g id="clockTicksGroup"></g>
+            <g id="hourNumbersGroup"></g>
+
+            <!-- Hour Hand (Short, Thick, Red - Turtle) -->
+            <g id="hourHandGroup" class="hand-interactive" filter="url(#handShadow)">
+              <!-- Invisible wider hit area for touch/drag -->
+              <line x1="200" y1="215" x2="200" y2="105" stroke="transparent" stroke-width="34" stroke-linecap="round" />
+              <!-- Visible Hour Hand -->
+              <line x1="200" y1="212" x2="200" y2="112" stroke="#EE4266" stroke-width="14" stroke-linecap="round" />
+              <polygon points="200,92 187,118 213,118" fill="#EE4266" />
+              <!-- Cute Turtle Badge on Hour Hand -->
+              <circle cx="200" cy="142" r="13" fill="#FFF0F3" stroke="#EE4266" stroke-width="2.5" />
+              <text x="200" y="147" text-anchor="middle" font-size="13">🐢</text>
+            </g>
+
+            <!-- Minute Hand (Long, Slimmer, Blue - Rabbit) -->
+            <g id="minuteHandGroup" class="hand-interactive" filter="url(#handShadow)">
+              <!-- Invisible wider hit area for touch/drag -->
+              <line x1="200" y1="220" x2="200" y2="55" stroke="transparent" stroke-width="30" stroke-linecap="round" />
+              <!-- Visible Minute Hand -->
+              <line x1="200" y1="216" x2="200" y2="66" stroke="#118AB2" stroke-width="9" stroke-linecap="round" />
+              <polygon points="200,48 189,72 211,72" fill="#118AB2" />
+              <!-- Cute Rabbit Badge on Minute Hand -->
+              <circle cx="200" cy="96" r="13" fill="#E0F4FF" stroke="#118AB2" stroke-width="2.5" />
+              <text x="200" y="101" text-anchor="middle" font-size="13">🐰</text>
+            </g>
+
+            <!-- Center Pin -->
+            <circle cx="200" cy="200" r="12" fill="#FFB703" stroke="#FFFFFF" stroke-width="3" />
+            <circle cx="200" cy="200" r="5" fill="#FB8500" />
+          </svg>
+        </div>
+
+        <!-- Color-coded Legend for Hour vs Minute Hand -->
+        <div class="hand-legend">
+          <div class="legend-badge legend-hour" id="badgeHourLegend">
+            <span style="font-size:1.3rem;">🐢</span>
+            <div>
+              <div>紅短針＝時針</div>
+              <div style="font-size:0.75rem; font-weight:700; opacity:0.85;">看大數字 1～12 點</div>
+            </div>
+          </div>
+          <div class="legend-badge legend-min" id="badgeMinLegend">
+            <span style="font-size:1.3rem;">🐰</span>
+            <div>
+              <div>藍長針＝分針</div>
+              <div style="font-size:0.75rem; font-weight:700; opacity:0.85;">5分一數看幾分</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Digital Clock Display & Speak Button -->
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:center;">
+          <div class="digital-display-wrap" id="digitalReadoutBox" title="電子鐘對照">
+            <span style="font-size:0.8rem; color:#94A3B8; font-weight:800;">電子鐘</span>
+            <span class="digital-hour" id="digitalHourText">03</span>
+            <span class="digital-colon">:</span>
+            <span class="digital-min" id="digitalMinText">00</span>
+          </div>
+          <button type="button" class="btn btn-yellow" id="btnSpeakCurrentClock" style="margin-top:12px; padding:10px 14px;">
+            <span>🔊</span>
+            <span>聽報時</span>
+          </button>
+        </div>
+
+        <!-- Visual Aid Toggles -->
+        <div class="helper-toggle-bar" id="visualAidBar">
+          <button type="button" class="chip-toggle on" id="toggleOuterMinutes">
+            🔢 外圈分鐘小幫手：開
+          </button>
+          <button type="button" class="chip-toggle on" id="toggleHourZone">
+            🍕 時針房間色塊：開
+          </button>
+          <button type="button" class="chip-toggle on" id="toggleDigitalShow">
+            📟 電子鐘顯示：開
+          </button>
+        </div>
+
+        <p id="clockDragHint" style="font-size:0.82rem; color:var(--text-muted); font-weight:700; margin-top:8px; text-align:center;">
+          💡 小提示：可以用手指或滑鼠直接拉動「🐢紅短針」或「🐰藍長針」喔！
+        </p>
+      </section>
+
+      <!-- Right Column: Context Views (Learn / Game / Sandbox) -->
+      <div>
+
+        <!-- VIEW 1: LEARN (認識時針與分針教學館) -->
+        <section id="viewLearn" class="view-panel active card" aria-label="認識時針與分針教學館">
+          <div class="lesson-steps" role="tablist">
+            <button type="button" class="step-btn active" id="lessonTab1" data-step="1">
+              ① 誰是時針？誰是分針？
+            </button>
+            <button type="button" class="step-btn" id="lessonTab2" data-step="2">
+              ② 龜兔賽跑：指針怎麼動？
+            </button>
+            <button type="button" class="step-btn" id="lessonTab3" data-step="3">
+              ③ 大班必學看鐘3魔法
+            </button>
+          </div>
+
+          <!-- Lesson Step 1: Differentiating Hour vs Minute Hand -->
+          <div id="lessonStepContent1">
+            <h2 style="font-size:1.3rem; font-weight:900; color:var(--text-dark);">
+              👀 仔細看！時鐘上有兩根不一樣的指針：
+            </h2>
+            <p style="font-size:0.95rem; color:var(--text-muted); font-weight:700; margin-top:4px;">
+              點點看下面的烏龜卡和兔子卡，觀察左邊的時鐘有什麼變化！
+            </p>
+
+            <div class="compare-grid">
+              <div class="hand-card hand-card-hour" id="cardFocusHour" role="button" tabindex="0">
+                <h3 style="color:var(--hour-red);">🐢 時針（短針）</h3>
+                <ul>
+                  <li>📏 <strong>身材：</strong>短短的、胖胖的</li>
+                  <li>🎨 <strong>顏色：</strong>熱情的紅色</li>
+                  <li>🐾 <strong>速度：</strong>像烏龜一樣走得慢</li>
+                  <li>🎯 <strong>任務：</strong>告訴我們現在是<strong>「幾點」</strong>（看大數字 1～12）</li>
+                </ul>
+                <div style="margin-top:10px;">
+                  <span class="btn btn-red" style="width:100%; font-size:0.9rem; padding:8px;">✨ 點我看短針閃亮亮</span>
+                </div>
+              </div>
+
+              <div class="hand-card hand-card-min" id="cardFocusMin" role="button" tabindex="0">
+                <h3 style="color:var(--min-blue);">🐰 分針（長針）</h3>
+                <ul>
+                  <li>📏 <strong>身材：</strong>長長的、瘦瘦的</li>
+                  <li>🎨 <strong>顏色：</strong>清爽的藍色</li>
+                  <li>🐾 <strong>速度：</strong>像兔子一樣跑得快</li>
+                  <li>🎯 <strong>任務：</strong>告訴我們現在是<strong>「幾分」</strong>（1小格1分、1大格5分）</li>
+                </ul>
+                <div style="margin-top:10px;">
+                  <span class="btn btn-blue" style="width:100%; font-size:0.9rem; padding:8px;">✨ 點我看長針閃亮亮</span>
+                </div>
+              </div>
+            </div>
+
+            <div style="background:#F8FAFC; border:2px solid #E2E8F0; border-radius:16px; padding:12px 14px; margin-top:10px;">
+              <div style="font-weight:900; color:var(--purple-magic); margin-bottom:6px;">
+                🎵 朗朗上口記憶兒歌（點按鈕聽語音）：
+              </div>
+              <p style="font-weight:800; font-size:0.98rem; color:#1E293B;">
+                「短短胖胖是時針，一步一步看幾點；長長瘦瘦是分針，五分一數看幾分！」
+              </p>
+              <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-purple" id="btnSingRhyme" style="font-size:0.9rem; padding:8px 14px;">
+                  🎤 唸兒歌給我聽
+                </button>
+                <button type="button" class="btn btn-yellow" id="btnGoStep2" style="font-size:0.9rem; padding:8px 14px;">
+                  下一步：看龜兔賽跑 ➡️
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lesson Step 2: How Hands Move Together (Gear Linkage) -->
+          <div id="lessonStepContent2" style="display:none;">
+            <h2 style="font-size:1.3rem; font-weight:900; color:var(--text-dark);">
+              🏁 烏龜時針 vs 兔子分針：連動大祕密！
+            </h2>
+            <p style="font-size:0.95rem; color:var(--text-muted); font-weight:700; margin-top:4px;">
+              當<strong>🐰藍長針（分針）</strong>沿著時鐘跑完一整圈（60小格＝60分鐘），<strong>🐢紅短針（時針）</strong>剛好只會往前走一大格（1小時）喔！
+            </p>
+
+            <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:10px; margin:14px 0;">
+              <button type="button" class="btn btn-blue" id="btnAnimateOneHour">
+                ▶️ 讓分針跑一圈 (60分鐘)
+              </button>
+              <button type="button" class="btn btn-red" id="btnAnimateHalfHour">
+                🌗 讓分針跑半圈 (30分鐘)
+              </button>
+            </div>
+
+            <div style="background:#FFF0F3; border:2px solid #FFCCD5; border-radius:16px; padding:14px; margin-top:10px;">
+              <h3 style="font-size:1.05rem; color:#C9184A; font-weight:900;">
+                🧐 大班小朋友最常問：為什麼 3 點半的時候，短針不在 3 上面？
+              </h3>
+              <p style="font-size:0.92rem; font-weight:700; color:#4A044E; margin-top:6px;">
+                因為<strong>🐰分針</strong>已經走了半圈（30分鐘），<strong>🐢時針</strong>也跟著往前散步了一半，走到 <strong>3 和 4 的正中間</strong>！這時候還沒到 4 點，所以還是<strong>「3 點 30 分」</strong>喔！
+              </p>
+              <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline" id="btnDemo330" style="font-size:0.88rem; padding:8px 12px;">
+                  🔍 看看 3:30 的指針位置
+                </button>
+                <button type="button" class="btn btn-outline" id="btnDemo830" style="font-size:0.88rem; padding:8px 12px;">
+                  🔍 看看 8:30 的指針位置
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lesson Step 3: 3 Magic Rules for Reading the Clock -->
+          <div id="lessonStepContent3" style="display:none;">
+            <h2 style="font-size:1.3rem; font-weight:900; color:var(--text-dark);">
+              🪄 學會這 3 個魔法，你就是看鐘小天才！
+            </h2>
+            <p style="font-size:0.92rem; color:var(--text-muted); font-weight:700; margin-top:4px;">
+              點擊每個魔法按鈕，時鐘會立刻示範給你看：
+            </p>
+
+            <div style="display:flex; flex-direction:column; gap:10px; margin-top:12px;">
+              <div style="background:#ECFDF5; border:2px solid #6EE7B7; border-radius:16px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+                <div style="flex:1; min-width:200px;">
+                  <div style="font-weight:900; color:#047857; font-size:1.05rem;">🌟 魔法一：整點（幾點鐘）</div>
+                  <div style="font-size:0.9rem; font-weight:700; color:#065F46;">
+                    🐰長針指在最上面的 <strong>12</strong>，🐢短針指著幾，就是<strong>「幾點整」</strong>！
+                  </div>
+                </div>
+                <button type="button" class="btn btn-green" id="btnMagicOclock" style="padding:8px 14px; font-size:0.9rem;">
+                  示範 7:00
+                </button>
+              </div>
+
+              <div style="background:#FEF3C7; border:2px solid #FCD34D; border-radius:16px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+                <div style="flex:1; min-width:200px;">
+                  <div style="font-weight:900; color:#B45309; font-size:1.05rem;">🌟🌟 魔法二：半點（幾點30分）</div>
+                  <div style="font-size:0.9rem; font-weight:700; color:#92400E;">
+                    🐰長針指在最下面的 <strong>6</strong> 是 <strong>30 分（半點）</strong>；🐢短針在兩個數字中間，要唸<strong>前面剛走過的小數字</strong>！
+                  </div>
+                </div>
+                <button type="button" class="btn btn-yellow" id="btnMagicHalf" style="padding:8px 14px; font-size:0.9rem;">
+                  示範 4:30
+                </button>
+              </div>
+
+              <div style="background:#F3E8FF; border:2px solid #C084FC; border-radius:16px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+                <div style="flex:1; min-width:200px;">
+                  <div style="font-weight:900; color:#6D28D9; font-size:1.05rem;">🌟🌟🌟 魔法三：5分鐘跳跳數</div>
+                  <div style="font-size:0.9rem; font-weight:700; color:#5B21B6;">
+                    🐰長針每走過一個大數字就是 <strong>5 分鐘</strong>！跟著外圈藍字一起數：5、10、15、20、25…
+                  </div>
+                </div>
+                <button type="button" class="btn btn-purple" id="btnMagicFiveCount" style="padding:8px 14px; font-size:0.9rem;">
+                  示範 10:20
+                </button>
+              </div>
+            </div>
+
+            <div style="margin-top:16px; text-align:center;">
+              <button type="button" class="btn btn-blue" id="btnStartGameFromLearn" style="width:100%; font-size:1.1rem; padding:14px;">
+                🚀 我學會了！馬上進入「闖關大挑戰」
+              </button>
+            </div>
+          </div>
+
+          <div class="mascot-speech" id="learnMascotBox">
+            <span class="mascot-avatar">🦉</span>
+            <span id="learnMascotText">嗨！我是滴答貓頭鷹老師。先記得「紅短針是時針、藍長針是分針」，也可以直接用手指轉動左邊的時鐘喔！</span>
+          </div>
+        </section>
+
+        <!-- VIEW 2: GAME (闖關大挑戰：簡單、中等、困難) -->
+        <section id="viewGame" class="view-panel card" aria-label="時鐘闖關大挑戰">
+          <!-- Difficulty Level Selector -->
+          <div style="margin-bottom:10px; font-weight:900; font-size:0.95rem; color:var(--text-muted); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <span>🎯 選擇挑戰難度等級：</span>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="chip-toggle on" id="modeFilterAll" data-qmode="mixed">🎲 混合題型</button>
+              <button type="button" class="chip-toggle" id="modeFilterRead" data-qmode="read">👀 看鐘選答</button>
+              <button type="button" class="chip-toggle" id="modeFilterSet" data-qmode="set">🖐️ 動手撥鐘</button>
+            </div>
+          </div>
+
+          <div class="difficulty-bar" role="radiogroup" aria-label="難度等級">
+            <button type="button" class="diff-btn active-easy" id="diffBtnEasy" data-diff="easy">
+              <span class="diff-title">🌱 簡單</span>
+              <span class="diff-desc">分辨長短針＋整點</span>
+            </button>
+            <button type="button" class="diff-btn" id="diffBtnMedium" data-diff="medium">
+              <span class="diff-title">🐥 中等</span>
+              <span class="diff-desc">半點(30分)＋15/45分</span>
+            </button>
+            <button type="button" class="diff-btn" id="diffBtnHard" data-diff="hard">
+              <span class="diff-title">🦁 困難</span>
+              <span class="diff-desc">5分刻度＋生活時間</span>
+            </button>
+          </div>
+
+          <!-- Round Progress -->
+          <div class="progress-row">
+            <div class="progress-dots" id="gameProgressDots"></div>
+            <div style="font-weight:900; font-size:0.9rem; color:var(--text-muted);">
+              本輪得分：<span id="roundScoreText" style="color:var(--primary-orange); font-size:1.1rem;">0</span> / 5
+            </div>
+          </div>
+
+          <!-- Question Banner -->
+          <div class="question-banner">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <span class="question-tag" id="questionTypeTag">第 1 題・整點認知</span>
+              <button type="button" class="icon-btn" id="btnRepeatQuestion" style="padding:4px 10px; font-size:0.8rem;">
+                🔊 聽題目
+              </button>
+            </div>
+            <div class="question-text" id="questionPromptText">
+              載入題目中...
+            </div>
+            <div id="questionSubHint" style="font-size:0.88rem; color:#0369A1; font-weight:700; margin-top:4px;"></div>
+          </div>
+
+          <!-- Mode A: Multiple Choice Options -->
+          <div id="mcOptionsContainer" class="options-grid"></div>
+
+          <!-- Mode B: Interactive Clock Setting Controls (When task is to set the clock hands) -->
+          <div id="setClockControlsContainer" style="display:none;">
+            <div style="background:#FFFBEB; border:2px solid #FCD34D; border-radius:14px; padding:10px 12px; font-size:0.9rem; font-weight:800; color:#92400E; margin-bottom:10px;">
+              🖐️ 操作方式：你可以直接<strong>拖曳左邊時鐘的指針</strong>，或點下面的按鈕微調指針，完成後按下<strong>「✅ 我撥好了！」</strong>
+            </div>
+
+            <div class="dial-controls">
+              <div class="dial-group dial-group-hour">
+                <span class="dial-group-title" style="color:#C9184A;">🐢 紅短針（時針）</span>
+                <div class="dial-btn-row">
+                  <button type="button" class="mini-btn btn-red" id="gameHourMinus">-1 小時</button>
+                  <button type="button" class="mini-btn btn-red" id="gameHourPlus">+1 小時</button>
+                </div>
+              </div>
+              <div class="dial-group dial-group-min">
+                <span class="dial-group-title" style="color:#073B4C;">🐰 藍長針（分針）</span>
+                <div class="dial-btn-row">
+                  <button type="button" class="mini-btn btn-blue" id="gameMinMinus5">-5 分</button>
+                  <button type="button" class="mini-btn btn-blue" id="gameMinPlus5">+5 分</button>
+                  <button type="button" class="mini-btn btn-blue" id="gameMinPlus30">+30 分</button>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" class="btn btn-green" id="btnSubmitClockSet" style="width:100%; margin-top:12px; font-size:1.15rem; padding:14px;">
+              ✅ 我撥好了！請檢查答案
+            </button>
+          </div>
+
+          <!-- Answer Feedback Box -->
+          <div id="gameFeedbackBox" class="feedback-box">
+            <div id="gameFeedbackText" style="flex:1;"></div>
+            <button type="button" class="btn btn-blue" id="btnNextQuestion">
+              下一題 ➡️
+            </button>
+          </div>
+
+          <!-- Hint Button -->
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline" id="btnShowHint" style="font-size:0.88rem; padding:8px 14px;">
+              💡 貓頭鷹小提示
+            </button>
+            <button type="button" class="btn btn-outline" id="btnNewRound" style="font-size:0.88rem; padding:8px 14px;">
+              🔄 重新出一組題目
+            </button>
+          </div>
+        </section>
+
+        <!-- VIEW 3: SANDBOX (自由撥時鐘探索區) -->
+        <section id="viewSandbox" class="view-panel card" aria-label="自由撥時鐘探索區">
+          <h2 style="font-size:1.3rem; font-weight:900;">🧭 自由探索大時鐘（親子／教學互動黑板）</h2>
+          <p style="font-size:0.92rem; color:var(--text-muted); font-weight:700; margin-top:4px;">
+            自由轉動左邊的時針與分針，觀察時間與生活作息的變化！也可以遮住電子鐘考考小朋友。
+          </p>
+
+          <!-- Daily Routine Time Story Banner -->
+          <div style="background:linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%); border:3px solid #F59E0B; border-radius:18px; padding:14px 16px; margin-top:14px; display:flex; align-items:center; gap:12px;">
+            <span id="sandboxRoutineEmoji" style="font-size:2.4rem;">☀️</span>
+            <div>
+              <div id="sandboxTimeChinese" style="font-size:1.25rem; font-weight:900; color:#78350F;">現在是 3 點整</div>
+              <div id="sandboxRoutineDesc" style="font-size:0.92rem; font-weight:800; color:#92400E;">
+                點心時間到囉！吃飽喝足去草地玩耍～
+              </div>
+            </div>
+          </div>
+
+          <!-- Step-by-step Quick Adjust Buttons -->
+          <div class="dial-controls" style="margin-top:14px;">
+            <div class="dial-group dial-group-hour">
+              <span class="dial-group-title" style="color:#C9184A;">🐢 調整時針（短針）</span>
+              <div class="dial-btn-row">
+                <button type="button" class="mini-btn btn-red" id="sbHourMinus1">-1 小時</button>
+                <button type="button" class="mini-btn btn-red" id="sbHourPlus1">+1 小時</button>
+              </div>
+            </div>
+            <div class="dial-group dial-group-min">
+              <span class="dial-group-title" style="color:#073B4C;">🐰 調整分針（長針）</span>
+              <div class="dial-btn-row">
+                <button type="button" class="mini-btn btn-blue" id="sbMinMinus5">-5 分</button>
+                <button type="button" class="mini-btn btn-blue" id="sbMinPlus1">+1 分</button>
+                <button type="button" class="mini-btn btn-blue" id="sbMinPlus5">+5 分</button>
+                <button type="button" class="mini-btn btn-blue" id="sbMinPlus15">+15 分</button>
+                <button type="button" class="mini-btn btn-blue" id="sbMinPlus30">+30 分</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Preset Kindergarten Daily Schedule Moments -->
+          <div style="margin-top:16px;">
+            <div style="font-weight:900; font-size:0.95rem; margin-bottom:8px; color:var(--text-dark);">
+              🎒 點擊幼兒園一日作息時間：
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(135px, 1fr)); gap:8px;">
+              <button type="button" class="btn btn-outline sb-preset" data-h="7" data-m="30" style="font-size:0.88rem; padding:9px;">
+                🌅 7:30 起床刷牙
+              </button>
+              <button type="button" class="btn btn-outline sb-preset" data-h="9" data-m="0" style="font-size:0.88rem; padding:9px;">
+                🎨 9:00 幼兒園上課
+              </button>
+              <button type="button" class="btn btn-outline sb-preset" data-h="12" data-m="0" style="font-size:0.88rem; padding:9px;">
+                🍱 12:00 營養午餐
+              </button>
+              <button type="button" class="btn btn-outline sb-preset" data-h="2" data-m="30" style="font-size:0.88rem; padding:9px;">
+                😴 2:30 午睡起床
+              </button>
+              <button type="button" class="btn btn-outline sb-preset" data-h="4" data-m="15" style="font-size:0.88rem; padding:9px;">
+                🛝 4:15 放學回家
+              </button>
+              <button type="button" class="btn btn-outline sb-preset" data-h="8" data-m="45" style="font-size:0.88rem; padding:9px;">
+                🌙 8:45 聽故事睡覺
+              </button>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-yellow" id="btnSandboxRandom" style="flex:1;">
+              🎲 隨機出一個時間考考我
+            </button>
+            <button type="button" class="btn btn-purple" id="btnSandboxRealNow" style="flex:1;">
+              ⌚ 撥到現在真實時間
+            </button>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- VIEW 4: REWARDS (星星貼紙簿 - Full Width) -->
+    <section id="viewRewards" class="view-panel card" aria-label="星星榮譽貼紙簿">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h2 style="font-size:1.4rem; font-weight:900;">🏆 大班時間小達人・榮譽貼紙簿</h2>
+          <p style="font-size:0.95rem; color:var(--text-muted); font-weight:700;">
+            完成「簡單、中等、困難」闖關挑戰或收集星星，就能解鎖可愛動物榮譽貼紙喔！
+          </p>
+        </div>
+        <button type="button" class="btn btn-outline" id="btnOpenResetModal" style="font-size:0.85rem; padding:8px 12px;">
+          🗑️ 重置學習紀錄
+        </button>
+      </div>
+
+      <div class="sticker-grid" id="stickerCollectionGrid"></div>
+    </section>
+  </main>
+
+  <!-- Round Complete Celebration Modal -->
+  <div class="modal-backdrop" id="celebrationModal" role="dialog" aria-modal="true" aria-labelledby="modalTitleText">
+    <div class="modal-card">
+      <div id="modalBigEmoji" style="font-size:4rem; margin-bottom:8px;">🎉</div>
+      <h2 id="modalTitleText" style="font-size:1.5rem; font-weight:900; color:var(--hour-red);">太棒了！闖關成功！</h2>
+      <p id="modalDescText" style="font-size:1.02rem; font-weight:800; color:var(--text-muted); margin:10px 0 18px;">
+        你在本輪獲得了 5 顆星星！
+      </p>
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button type="button" class="btn btn-yellow" id="btnModalPlayAgain">
+          🔄 再玩一輪
+        </button>
+        <button type="button" class="btn btn-blue" id="btnModalNextDiff">
+          🚀 挑戰下一難度
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal (No browser confirm()) -->
+  <div class="modal-backdrop" id="resetConfirmModal" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+    <div class="modal-card">
+      <div style="font-size:3rem; margin-bottom:6px;">🧹</div>
+      <h2 id="resetModalTitle" style="font-size:1.3rem; font-weight:900;">確定要重新計算星星嗎？</h2>
+      <p style="font-size:0.95rem; color:var(--text-muted); font-weight:700; margin:10px 0 18px;">
+        這會把目前的星星數量與貼紙紀錄歸零，讓新的一位小朋友重新開始挑戰喔！
+      </p>
+      <div style="display:flex; gap:10px; justify-content:center;">
+        <button type="button" class="btn btn-outline" id="btnCancelReset">取消</button>
+        <button type="button" class="btn btn-red" id="btnConfirmReset">確定歸零</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ==========================================
+      // 1. App State & Persistent Progress
+      // ==========================================
+      const STORAGE_KEY = 'kinder_clock_kingdom_v1';
+
+      const state = {
+        activeTab: 'learn', // 'learn' | 'game' | 'sandbox' | 'rewards'
+        lessonStep: 1,
+        // Current displayed time on the interactive clock (hours: 1..12, minutes: 0..59)
+        hours: 3,
+        minutes: 0,
+        // Visual aid flags
+        showOuterMinutes: true,
+        showHourZone: true,
+        showDigital: true,
+        // Audio & Speech flags
+        voiceEnabled: true,
+        soundEnabled: true,
+        // Dragging state
+        draggingHand: null, // 'hour' | 'minute' | null
+        animationTimer: null,
+        // Game state
+        difficulty: 'easy', // 'easy' | 'medium' | 'hard'
+        questionModeFilter: 'mixed', // 'mixed' | 'read' | 'set'
+        questions: [],
+        currentQIndex: 0,
+        roundScore: 0,
+        questionAnswered: false,
+        // Persistent Rewards
+        stars: 0,
+        completedEasy: 0,
+        completedMedium: 0,
+        completedHard: 0,
+        learnedBothHands: false
+      };
+
+      const STICKER_CATALOG = [
+        {
+          id: 'turtle_friend',
+          emoji: '🐢',
+          title: '短針小烏龜好朋友',
+          desc: '認識紅短針（時針）與藍長針（分針）的差別',
+          checkUnlock: (s) => s.learnedBothHands || s.stars >= 1
+        },
+        {
+          id: 'easy_champ',
+          emoji: '🌱',
+          title: '整點報時小幫手',
+          desc: '完成 1 次「簡單」等級闖關挑戰',
+          checkUnlock: (s) => s.completedEasy >= 1
+        },
+        {
+          id: 'half_detective',
+          emoji: '🐥',
+          title: '半點觀察小偵探',
+          desc: '完成 1 次「中等」等級闖關挑戰（掌握 30 分與 15/45 分）',
+          checkUnlock: (s) => s.completedMedium >= 1
+        },
+        {
+          id: 'hard_master',
+          emoji: '🦁',
+          title: '五分一數時間王',
+          desc: '完成 1 次「困難」等級闖關挑戰（掌握 5 分鐘刻度）',
+          checkUnlock: (s) => s.completedHard >= 1
+        },
+        {
+          id: 'star_10',
+          emoji: '🌟',
+          title: '十星閃亮小達人',
+          desc: '累計收集滿 10 顆星星',
+          checkUnlock: (s) => s.stars >= 10
+        },
+        {
+          id: 'star_25',
+          emoji: '👑',
+          title: '幼稚園大班時間博士',
+          desc: '累計收集滿 25 顆星星',
+          checkUnlock: (s) => s.stars >= 25
+        }
+      ];
+
+      function loadProgress() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            state.stars = Number(parsed.stars) || 0;
+            state.completedEasy = Number(parsed.completedEasy) || 0;
+            state.completedMedium = Number(parsed.completedMedium) || 0;
+            state.completedHard = Number(parsed.completedHard) || 0;
+            state.learnedBothHands = Boolean(parsed.learnedBothHands);
+          }
+        } catch (e) {
+          // Ignore storage error in restricted iframe
+        }
+      }
+
+      function saveProgress() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            stars: state.stars,
+            completedEasy: state.completedEasy,
+            completedMedium: state.completedMedium,
+            completedHard: state.completedHard,
+            learnedBothHands: state.learnedBothHands
+          }));
+        } catch (e) {
+          // Ignore storage error
+        }
+        updateStarHeader();
+      }
+
+      function updateStarHeader() {
+        const el = document.getElementById('starCountText');
+        if (el) el.textContent = String(state.stars);
+      }
+
+      // ==========================================
+      // 2. Web Audio Synthesizer & SpeechSynthesis (100% Offline)
+      // ==========================================
+      let audioCtx = null;
+
+      function ensureAudioCtx() {
+        if (!state.soundEnabled) return null;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+          }
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+        } catch (e) {
+          return null;
+        }
+        return audioCtx;
+      }
+
+      function playTickSound(isMajor) {
+        const ctx = ensureAudioCtx();
+        if (!ctx) return;
+        try {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(isMajor ? 660 : 440, ctx.currentTime);
+          gain.gain.setValueAtTime(0.08, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.055);
+        } catch (e) {}
+      }
+
+      function playChime(type) {
+        const ctx = ensureAudioCtx();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const notes = type === 'correct'
+            ? [523.25, 659.25, 783.99, 1046.5] // C5, E5, G5, C6
+            : type === 'celebrate'
+            ? [523.25, 587.33, 659.25, 783.99, 1046.5]
+            : [330, 261.63]; // gentle retry sound
+
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type === 'wrong' ? 'sine' : 'triangle';
+            const startTime = now + idx * 0.09;
+            osc.frequency.setValueAtTime(freq, startTime);
+            gain.gain.setValueAtTime(0.14, startTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.24);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(startTime);
+            osc.stop(startTime + 0.25);
+          });
+        } catch (e) {}
+      }
+
+      function speakText(text) {
+        if (!state.voiceEnabled) return;
+        try {
+          if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = 'zh-TW';
+            utter.rate = 0.95;
+            utter.pitch = 1.1;
+            window.speechSynthesis.speak(utter);
+          }
+        } catch (e) {}
+      }
+
+      function formatTimeSpoken(h, m) {
+        if (m === 0) return `${h} 點整`;
+        if (m === 30) return `${h} 點 30 分，也可以說是 ${h} 點半`;
+        return `${h} 點 ${m} 分`;
+      }
+
+      function formatTimeLabel(h, m) {
+        const mm = String(m).padStart(2, '0');
+        if (m === 0) return `${h}:00（${h}點整）`;
+        if (m === 30) return `${h}:30（${h}點半）`;
+        return `${h}:${mm}（${h}點${m}分）`;
+      }
+
+      // ==========================================
+      // 3. Build & Render SVG Clock
+      // ==========================================
+      function initClockFaceSvg() {
+        const ticksGroup = document.getElementById('clockTicksGroup');
+        const hoursGroup = document.getElementById('hourNumbersGroup');
+        const outerMinGroup = document.getElementById('minuteOuterRingGroup');
+
+        let ticksHtml = '';
+        let hoursHtml = '';
+        let outerMinHtml = '';
+
+        for (let i = 0; i < 60; i++) {
+          const angleDeg = i * 6;
+          const angleRad = (angleDeg - 90) * (Math.PI / 180);
+          const isHourMark = i % 5 === 0;
+
+          const rOuter = 166;
+          const rInner = isHourMark ? 152 : 159;
+          const x1 = 200 + rInner * Math.cos(angleRad);
+          const y1 = 200 + rInner * Math.sin(angleRad);
+          const x2 = 200 + rOuter * Math.cos(angleRad);
+          const y2 = 200 + rOuter * Math.sin(angleRad);
+
+          ticksHtml += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${isHourMark ? '#2B2D42' : '#94A3B8'}" stroke-width="${isHourMark ? '4.5' : '2'}" stroke-linecap="round" />`;
+
+          if (isHourMark) {
+            const hourNum = i === 0 ? 12 : i / 5;
+            const rHourText = 126;
+            const hx = 200 + rHourText * Math.cos(angleRad);
+            const hy = 200 + rHourText * Math.sin(angleRad);
+
+            hoursHtml += `
+              <g>
+                <circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="18" fill="#FFF0F3" stroke="#FFCCD5" stroke-width="2" />
+                <text x="${hx.toFixed(1)}" y="${(hy + 7).toFixed(1)}" text-anchor="middle" font-size="21" font-weight="900" fill="#2B2D42">${hourNum}</text>
+              </g>
+            `;
+
+            // Outer minute helper badge (00, 05, 10, ... 55)
+            const minLabel = i === 0 ? '00' : String(i).padStart(2, '0');
+            const rOuterText = 186;
+            const mx = 200 + rOuterText * Math.cos(angleRad);
+            const my = 200 + rOuterText * Math.sin(angleRad);
+            outerMinHtml += `
+              <g>
+                <circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="12" fill="#E0F4FF" stroke="#118AB2" stroke-width="1.8" />
+                <text x="${mx.toFixed(1)}" y="${(my + 4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="900" fill="#073B4C">${minLabel}</text>
+              </g>
+            `;
+          }
+        }
+
+        ticksGroup.innerHTML = ticksHtml;
+        hoursGroup.innerHTML = hoursHtml;
+        outerMinGroup.innerHTML = outerMinHtml;
+      }
+
+      function describeSector(cx, cy, r, startAngleDeg, endAngleDeg) {
+        const startRad = (startAngleDeg - 90) * Math.PI / 180;
+        const endRad = (endAngleDeg - 90) * Math.PI / 180;
+        const x1 = cx + r * Math.cos(startRad);
+        const y1 = cy + r * Math.sin(startRad);
+        const x2 = cx + r * Math.cos(endRad);
+        const y2 = cy + r * Math.sin(endRad);
+        let diff = endAngleDeg - startAngleDeg;
+        if (diff < 0) diff += 360;
+        const largeArcFlag = diff > 180 ? 1 : 0;
+        return `M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${largeArcFlag} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z`;
+      }
+
+      function renderClockState() {
+        const h = state.hours; // 1..12
+        const m = state.minutes; // 0..59
+
+        // Calculate exact angles
+        const minAngle = m * 6; // 0..354
+        const hourAngle = ((h % 12) + m / 60) * 30; // Smoothly moves between hours!
+
+        const hourHandGroup = document.getElementById('hourHandGroup');
+        const minuteHandGroup = document.getElementById('minuteHandGroup');
+        if (hourHandGroup) {
+          hourHandGroup.setAttribute('transform', `rotate(${hourAngle.toFixed(2)} 200 200)`);
+        }
+        if (minuteHandGroup) {
+          minuteHandGroup.setAttribute('transform', `rotate(${minAngle.toFixed(2)} 200 200)`);
+        }
+
+        // Hour Zone Pizza Sector (Helps kindergarteners see which hour room the short hand is currently inside)
+        const sectorEl = document.getElementById('hourZoneSector');
+        if (sectorEl) {
+          if (state.showHourZone) {
+            const startDeg = (h % 12) * 30;
+            const endDeg = startDeg + 30;
+            sectorEl.setAttribute('d', describeSector(200, 200, 146, startDeg, endDeg));
+            sectorEl.style.display = 'block';
+          } else {
+            sectorEl.style.display = 'none';
+          }
+        }
+
+        // Minute Sweep Arc
+        const sweepEl = document.getElementById('minuteSweepArc');
+        if (sweepEl) {
+          if (state.showOuterMinutes && m > 0) {
+            sweepEl.setAttribute('d', describeSector(200, 200, 165, 0, minAngle));
+            sweepEl.style.display = 'block';
+          } else {
+            sweepEl.style.display = 'none';
+          }
+        }
+
+        // Outer Minute Ring visibility
+        const outerMinGroup = document.getElementById('minuteOuterRingGroup');
+        if (outerMinGroup) {
+          outerMinGroup.style.display = state.showOuterMinutes ? 'block' : 'none';
+        }
+
+        // Digital Clock Readout
+        const dHour = document.getElementById('digitalHourText');
+        const dMin = document.getElementById('digitalMinText');
+        if (dHour && dMin) {
+          if (state.showDigital) {
+            dHour.textContent = String(h).padStart(2, '0');
+            dMin.textContent = String(m).padStart(2, '0');
+          } else {
+            dHour.textContent = '??';
+            dMin.textContent = '??';
+          }
+        }
+
+        // Update Sandbox Story Banner if in Sandbox
+        updateSandboxRoutineText(h, m);
+      }
+
+      function setClockTime(newHours, newMinutes, playAudioTick) {
+        let totalMinutes = newHours * 60 + newMinutes;
+        while (totalMinutes < 60) totalMinutes += 720;
+        totalMinutes = totalMinutes % 720;
+        let h = Math.floor(totalMinutes / 60);
+        if (h === 0) h = 12;
+        const m = Math.round(totalMinutes % 60);
+
+        const changed = (h !== state.hours || m !== state.minutes);
+        state.hours = h;
+        state.minutes = m;
+        renderClockState();
+
+        if (changed && playAudioTick) {
+          playTickSound(m % 5 === 0);
+        }
+      }
+
+      function addMinutesToClock(deltaMinutes) {
+        setClockTime(state.hours, state.minutes + deltaMinutes, true);
+      }
+
+      // ==========================================
+      // 4. Direct Touch & Mouse Dragging on Clock Hands
+      // ==========================================
+      function setupClockDragInteractions() {
+        const svg = document.getElementById('analogClockSvg');
+        const hourHand = document.getElementById('hourHandGroup');
+        const minHand = document.getElementById('minuteHandGroup');
+
+        function startDrag(handType, e) {
+          // Disable manual drag only during multiple-choice "read" question before answering
+          if (state.activeTab === 'game' && !state.questionAnswered) {
+            const currentQ = state.questions[state.currentQIndex];
+            if (currentQ && currentQ.mode !== 'set') {
+              return;
+            }
+          }
+          e.preventDefault();
+          e.stopPropagation();
+          stopClockAnimation();
+          state.draggingHand = handType;
+        }
+
+        hourHand.addEventListener('pointerdown', (e) => startDrag('hour', e));
+        minHand.addEventListener('pointerdown', (e) => startDrag('minute', e));
+
+        window.addEventListener('pointermove', (e) => {
+          if (!state.draggingHand) return;
+          const rect = svg.getBoundingClientRect();
+          const cx = rect.left + rect.width / 2;
+          const cy = rect.top + rect.height / 2;
+          const dx = e.clientX - cx;
+          const dy = e.clientY - cy;
+
+          let angleDeg = Math.atan2(dy, dx) * (180 / Math.PI) + 90;
+          if (angleDeg < 0) angleDeg += 360;
+
+          if (state.draggingHand === 'minute') {
+            // Snap to 5-minute increments in Easy/Medium game mode, or 1-minute in Sandbox
+            const snapStep = (state.activeTab === 'game') ? 5 : 1;
+            let rawMin = Math.round(angleDeg / 6);
+            rawMin = Math.round(rawMin / snapStep) * snapStep;
+            if (rawMin >= 60) rawMin = 0;
+
+            // Detect wrap-around across 12 o'clock to advance/rewind hour naturally
+            const prevMin = state.minutes;
+            let newHour = state.hours;
+            if (prevMin >= 45 && rawMin <= 15) {
+              newHour = (newHour % 12) + 1;
+            } else if (prevMin <= 15 && rawMin >= 45) {
+              newHour = newHour - 1;
+              if (newHour < 1) newHour = 12;
+            }
+            setClockTime(newHour, rawMin, true);
+          } else if (state.draggingHand === 'hour') {
+            let rawHour = Math.round(angleDeg / 30);
+            if (rawHour === 0) rawHour = 12;
+            setClockTime(rawHour, state.minutes, true);
+          }
+        });
+
+        window.addEventListener('pointerup', () => {
+          state.draggingHand = null;
+        });
+      }
+
+      // ==========================================
+      // 5. Lesson Mode (認識時針與分針教學館)
+      // ==========================================
+      function stopClockAnimation() {
+        if (state.animationTimer) {
+          clearInterval(state.animationTimer);
+          state.animationTimer = null;
+        }
+      }
+
+      function pulseHandElement(elementId) {
+        const el = document.getElementById(elementId);
+        if (!el) return;
+        el.style.transition = 'transform 0.25s ease';
+        let count = 0;
+        const timer = setInterval(() => {
+          el.style.opacity = count % 2 === 0 ? '0.35' : '1';
+          count++;
+          if (count >= 6) {
+            clearInterval(timer);
+            el.style.opacity = '1';
+          }
+        }, 180);
+      }
+
+      function switchLessonStep(stepNum) {
+        stopClockAnimation();
+        state.lessonStep = stepNum;
+        const tabIds = ['lessonTab1', 'lessonTab2', 'lessonTab3'];
+        const contentIds = ['lessonStepContent1', 'lessonStepContent2', 'lessonStepContent3'];
+        [1, 2, 3].forEach((n, idx) => {
+          const btn = document.getElementById(tabIds[idx]);
+          const content = document.getElementById(contentIds[idx]);
+          if (btn) btn.classList.toggle('active', n === stepNum);
+          if (content) content.style.display = n === stepNum ? 'block' : 'none';
+        });
+
+        const mascotText = document.getElementById('learnMascotText');
+        if (stepNum === 1) {
+          setClockTime(3, 0, false);
+          if (mascotText) mascotText.textContent = '先看清楚喔：紅色的短針是「時針（烏龜針）」，藍色的長針是「分針（兔子針）」！';
+          speakText('紅色的短針是時針，看幾點；藍色的長針是分針，看幾分！');
+        } else if (stepNum === 2) {
+          setClockTime(2, 0, false);
+          if (mascotText) mascotText.textContent = '按下「讓分針跑一圈」，看看藍長針跑完一圈時，紅短針走了多少！';
+          speakText('試試看讓兔子分針跑一圈，觀察烏龜時針怎麼跟著移動！');
+        } else if (stepNum === 3) {
+          setClockTime(7, 0, false);
+          if (mascotText) mascotText.textContent = '把「整點、半點、五分一數」三個魔法記起來，就可以去闖關拿星星囉！';
+          speakText('學會整點、半點和五分一數三個魔法，你就是看鐘小達人！');
+        }
+      }
+
+      function animateMinutesProgress(totalMinutesToRun, callbackText) {
+        stopClockAnimation();
+        let remaining = totalMinutesToRun;
+        state.animationTimer = setInterval(() => {
+          if (remaining <= 0) {
+            stopClockAnimation();
+            if (callbackText) speakText(callbackText);
+            return;
+          }
+          addMinutesToClock(1);
+          remaining--;
+        }, 45);
+      }
+
+      // ==========================================
+      // 6. Game Engine (簡單 / 中等 / 困難 三種難度)
+      // ==========================================
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      function buildQuestionSet(difficulty, modeFilter) {
+        const list = [];
+
+        if (difficulty === 'easy') {
+          // Easy: Differentiating Hour vs Minute hands + Full O'clock reading & setting
+          const handConceptPool = [
+            {
+              mode: 'concept',
+              tag: '簡單・認識指針',
+              clockH: 4,
+              clockM: 0,
+              prompt: '時鐘上「短短胖胖」的紅色烏龜針，叫做什麼名字呢？',
+              hint: '短針走得慢，負責指著 1 到 12 點鐘喔！',
+              correct: '🐢 時針（看幾點）',
+              options: ['🐢 時針（看幾點）', '🐰 分針（看幾分）', '🧭 指南針', '🎣 釣魚針']
+            },
+            {
+              mode: 'concept',
+              tag: '簡單・認識指針',
+              clockH: 9,
+              clockM: 0,
+              prompt: '時鐘上「長長瘦瘦」的藍色兔子針，叫做什麼名字呢？',
+              hint: '長針跑得快，一格一格數幾分鐘喔！',
+              correct: '🐰 分針（看幾分）',
+              options: ['🐰 分針（看幾分）', '🐢 時針（看幾點）', '🪡 縫衣針', '📌 大頭針']
+            },
+            {
+              mode: 'concept',
+              tag: '簡單・整點口訣',
+              clockH: 6,
+              clockM: 0,
+              prompt: '當「幾點整」的時候，藍色的長針（分針）一定會指在哪個數字？',
+              hint: '看看左邊時鐘最上面的數字是多少呢？',
+              correct: '指在 12',
+              options: ['指在 12', '指在 6', '指在 3', '指在 9']
+            }
+          ];
+
+          const usedHours = shuffleArray([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+          for (let i = 0; i < 5; i++) {
+            const h = usedHours[i];
+            if (modeFilter === 'set' || (modeFilter === 'mixed' && i === 3)) {
+              list.push({
+                mode: 'set',
+                tag: `第 ${i + 1} 題・動手撥整點`,
+                targetH: h,
+                targetM: 0,
+                startH: (h % 12) + 1,
+                startM: 30,
+                prompt: `請幫小熊把時鐘撥到「${h} 點整 (${h}:00)」！`,
+                hint: `先把🐰藍長針撥到最上面的 12，再把🐢紅短針撥到 ${h} 喔！`
+              });
+            } else if (modeFilter === 'mixed' && i === 0) {
+              const cq = handConceptPool[randInt(0, handConceptPool.length - 1)];
+              list.push({
+                ...cq,
+                tag: `第 ${i + 1} 題・認識時針分針`
+              });
+            } else {
+              const wrong1 = (h % 12) + 1;
+              const wrong2 = ((h + 4) % 12) + 1;
+              list.push({
+                mode: 'read',
+                tag: `第 ${i + 1} 題・認識整點`,
+                clockH: h,
+                clockM: 0,
+                prompt: `看左邊的時鐘：🐰長針指在 12，🐢短針指在 ${h}，現在是幾點？`,
+                hint: `長針在 12 是整點，短針指著 ${h}，就是 ${h} 點整！`,
+                correct: `${h}:00（${h}點整）`,
+                options: shuffleArray([
+                  `${h}:00（${h}點整）`,
+                  `${wrong1}:00（${wrong1}點整）`,
+                  `12:00（12點整）` === `${h}:00（${h}點整）` ? `${wrong2}:00（${wrong2}點整）` : `12:00（12點整）`,
+                  `${h}:30（${h}點半）`
+                ])
+              });
+            }
+          }
+        } else if (difficulty === 'medium') {
+          // Medium: Half-past (:30) and Quarter (:15, :45)
+          const hoursPool = shuffleArray([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+          const minsPool = [30, 30, 15, 30, 45];
+
+          for (let i = 0; i < 5; i++) {
+            const h = hoursPool[i];
+            const m = minsPool[i];
+            const nextH = (h % 12) + 1;
+
+            if (modeFilter === 'set' || (modeFilter === 'mixed' && (i === 2 || i === 4))) {
+              list.push({
+                mode: 'set',
+                tag: `第 ${i + 1} 題・動手撥半點與一刻`,
+                targetH: h,
+                targetM: m,
+                startH: nextH,
+                startM: 0,
+                prompt: `請動手把時鐘撥到「${formatTimeLabel(h, m)}」！`,
+                hint: m === 30
+                  ? `半點(30分)時，🐰藍長針要指在最下面的 6，🐢紅短針會在 ${h} 和 ${nextH} 中間喔！`
+                  : `🐰藍長針每大格是5分，${m}分要指在數字 ${m / 5}，時針指在 ${h} 點的房間！`
+              });
+            } else {
+              const correctStr = formatTimeLabel(h, m);
+              const trapNextHour = formatTimeLabel(nextH, m); // Classic kindergarten trap when hand is between h and h+1
+              const wrongMin = formatTimeLabel(h, m === 30 ? 0 : 30);
+              const wrongOther = formatTimeLabel(((h + 2) % 12) + 1, m === 15 ? 45 : 15);
+
+              list.push({
+                mode: 'read',
+                tag: `第 ${i + 1} 題・半點與15分挑戰`,
+                clockH: h,
+                clockM: m,
+                prompt: m === 30
+                  ? `注意看喔！🐢短針走到 ${h} 和 ${nextH} 的中間，🐰長針指在 6，現在是幾點幾分？`
+                  : `看左邊的時鐘，現在是幾點幾分呢？`,
+                hint: m === 30
+                  ? `長針指在 6 是 30 分（半點）；短針剛走過 ${h}、還沒到 ${nextH}，所以是 ${h} 點 30 分！`
+                  : `短針在 ${h} 點的房間，長針指在 ${m / 5}（5×${m / 5}＝${m}分），是 ${h} 點 ${m} 分！`,
+                correct: correctStr,
+                options: shuffleArray([correctStr, trapNextHour, wrongMin, wrongOther])
+              });
+            }
+          }
+        } else {
+          // Hard: 5-minute intervals (:05, :10, :20, :25, :35, :40, :50, :55) + elapsed time story
+          const hoursPool = shuffleArray([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+          const fiveMins = shuffleArray([5, 10, 20, 25, 35, 40, 50, 55]);
+
+          for (let i = 0; i < 5; i++) {
+            const h = hoursPool[i];
+            const m = fiveMins[i];
+            const nextH = (h % 12) + 1;
+
+            if (modeFilter === 'set' || (modeFilter === 'mixed' && (i === 1 || i === 3))) {
+              list.push({
+                mode: 'set',
+                tag: `第 ${i + 1} 題・撥鐘小達人`,
+                targetH: h,
+                targetM: m,
+                startH: 12,
+                startM: 0,
+                prompt: `高難度挑戰！請把時鐘撥到「${h} 點 ${String(m).padStart(2, '0')} 分 (${h}:${String(m).padStart(2, '0')})」！`,
+                hint: `${m} 分的時候，五分一數（5、10、15...），🐰藍長針要指在大數字 ${m / 5} 喔！`
+              });
+            } else {
+              const correctStr = formatTimeLabel(h, m);
+              // Distractors: swapping hour/minute hand reading, or off by 5 mins, or next hour trap
+              const swappedHour = m / 5 === 0 ? 12 : m / 5;
+              const swappedMin = (h % 12) * 5;
+              const trapSwap = formatTimeLabel(swappedHour, swappedMin === h ? (m + 5) % 60 : swappedMin);
+              const trapNextH = formatTimeLabel(nextH, m);
+              const trapOff5 = formatTimeLabel(h, (m + 5) % 60 === 0 ? 55 : (m + 5) % 60);
+
+              const uniqueOpts = Array.from(new Set([correctStr, trapSwap, trapNextH, trapOff5]));
+              while (uniqueOpts.length < 4) {
+                uniqueOpts.push(formatTimeLabel(((h + uniqueOpts.length) % 12) + 1, 25));
+              }
+
+              list.push({
+                mode: 'read',
+                tag: `第 ${i + 1} 題・5分鐘刻度挑戰`,
+                clockH: h,
+                clockM: m,
+                prompt: `仔細數一數！現在時鐘上是幾點幾分呢？`,
+                hint: `先看🐢紅短針剛走過數字 ${h}（是 ${h} 點），再看🐰藍長針指在大數字 ${m / 5}（是 ${m} 分）！`,
+                correct: correctStr,
+                options: shuffleArray(uniqueOpts.slice(0, 4))
+              });
+            }
+          }
+        }
+
+        return list;
+      }
+
+      function startNewGameRound() {
+        stopClockAnimation();
+        state.questions = buildQuestionSet(state.difficulty, state.questionModeFilter);
+        state.currentQIndex = 0;
+        state.roundScore = 0;
+        state.questionAnswered = false;
+
+        // Adjust visual aids automatically based on difficulty (user can still toggle them if they want help)
+        if (state.difficulty === 'easy') {
+          state.showOuterMinutes = true;
+          state.showHourZone = true;
+          state.showDigital = false; // Hide digital answer during quiz!
+        } else if (state.difficulty === 'medium') {
+          state.showOuterMinutes = true;
+          state.showHourZone = true;
+          state.showDigital = false;
+        } else {
+          state.showOuterMinutes = false; // Hard mode challenges counting by 5s!
+          state.showHourZone = false;
+          state.showDigital = false;
+        }
+        syncVisualAidButtons();
+        renderCurrentGameQuestion();
+      }
+
+      function renderProgressDots() {
+        const container = document.getElementById('gameProgressDots');
+        const scoreEl = document.getElementById('roundScoreText');
+        if (scoreEl) scoreEl.textContent = String(state.roundScore);
+        if (!container) return;
+
+        let html = '';
+        for (let i = 0; i < 5; i++) {
+          let cls = 'p-dot';
+          let label = String(i + 1);
+          if (i < state.currentQIndex) {
+            cls += ' done';
+            label = '⭐';
+          } else if (i === state.currentQIndex) {
+            cls += ' current';
+          }
+          html += `<div class="${cls}">${label}</div>`;
+        }
+        container.innerHTML = html;
+      }
+
+      function renderCurrentGameQuestion() {
+        renderProgressDots();
+        const q = state.questions[state.currentQIndex];
+        if (!q) return;
+
+        state.questionAnswered = false;
+        state.showDigital = false;
+        syncVisualAidButtons();
+
+        const tagEl = document.getElementById('questionTypeTag');
+        const promptEl = document.getElementById('questionPromptText');
+        const subHintEl = document.getElementById('questionSubHint');
+        const mcContainer = document.getElementById('mcOptionsContainer');
+        const setContainer = document.getElementById('setClockControlsContainer');
+        const feedbackBox = document.getElementById('gameFeedbackBox');
+
+        if (tagEl) tagEl.textContent = q.tag;
+        if (promptEl) promptEl.textContent = q.prompt;
+        if (subHintEl) subHintEl.textContent = '';
+        if (feedbackBox) {
+          feedbackBox.className = 'feedback-box';
+        }
+
+        if (q.mode === 'set') {
+          setClockTime(q.startH, q.startM, false);
+          mcContainer.style.display = 'none';
+          setContainer.style.display = 'block';
+          document.getElementById('btnSubmitClockSet').disabled = false;
+        } else {
+          setClockTime(q.clockH, q.clockM, false);
+          mcContainer.style.display = 'grid';
+          setContainer.style.display = 'none';
+
+          mcContainer.innerHTML = '';
+          q.options.forEach((optText) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'option-btn';
+            btn.textContent = optText;
+            btn.addEventListener('click', () => handleMcOptionClick(btn, optText, q));
+            mcContainer.appendChild(btn);
+          });
+        }
+
+        speakText(q.prompt);
+      }
+
+      function handleMcOptionClick(clickedBtn, chosenText, q) {
+        if (state.questionAnswered) return;
+
+        const feedbackBox = document.getElementById('gameFeedbackBox');
+        const feedbackText = document.getElementById('gameFeedbackText');
+
+        if (chosenText === q.correct) {
+          state.questionAnswered = true;
+          clickedBtn.classList.add('correct');
+          state.roundScore += 1;
+          state.stars += 1;
+          saveProgress();
+          renderProgressDots();
+
+          // Reveal digital readout upon correct answer
+          state.showDigital = true;
+          syncVisualAidButtons();
+          renderClockState();
+
+          playChime('correct');
+          const praise = `🎉 答對了！就是 ${q.correct}，你獲得 1 顆星星！`;
+          feedbackText.textContent = praise;
+          feedbackBox.className = 'feedback-box show success';
+          speakText(`答對了！就是 ${q.correct}`);
+        } else {
+          clickedBtn.classList.add('wrong');
+          clickedBtn.disabled = true;
+          playChime('wrong');
+          feedbackText.textContent = `🤔 再仔細看一次喔！提示：${q.hint}`;
+          feedbackBox.className = 'feedback-box show retry';
+          speakText(`再試一次喔！${q.hint}`);
+        }
+      }
+
+      function handleCheckClockSetAnswer() {
+        if (state.questionAnswered) return;
+        const q = state.questions[state.currentQIndex];
+        if (!q || q.mode !== 'set') return;
+
+        const feedbackBox = document.getElementById('gameFeedbackBox');
+        const feedbackText = document.getElementById('gameFeedbackText');
+
+        const isHourCorrect = state.hours === q.targetH;
+        const isMinCorrect = state.minutes === q.targetM;
+
+        if (isHourCorrect && isMinCorrect) {
+          state.questionAnswered = true;
+          document.getElementById('btnSubmitClockSet').disabled = true;
+          state.roundScore += 1;
+          state.stars += 1;
+          saveProgress();
+          renderProgressDots();
+
+          state.showDigital = true;
+          syncVisualAidButtons();
+          renderClockState();
+
+          playChime('correct');
+          const msg = `🎉 太厲害了！你成功撥出 ${formatTimeLabel(q.targetH, q.targetM)}！獲得 1 顆星星！`;
+          feedbackText.textContent = msg;
+          feedbackBox.className = 'feedback-box show success';
+          speakText(`太棒了！你成功撥出 ${formatTimeSpoken(q.targetH, q.targetM)}`);
+        } else {
+          playChime('wrong');
+          let detailHint = '';
+          if (!isMinCorrect && !isHourCorrect) {
+            detailHint = `目前你撥的是 ${state.hours}點${state.minutes}分。${q.hint}`;
+          } else if (!isMinCorrect) {
+            detailHint = `🐢紅短針指對了！但是🐰藍長針（分針）要撥到 ${q.targetM} 分喔！`;
+          } else {
+            detailHint = `🐰藍長針指對了！但是🐢紅短針（時針）要撥到 ${q.targetH} 點喔！`;
+          }
+          feedbackText.textContent = `💪 差一點點！${detailHint}`;
+          feedbackBox.className = 'feedback-box show retry';
+          speakText(detailHint);
+        }
+      }
+
+      function advanceToNextQuestion() {
+        if (state.currentQIndex < 4) {
+          state.currentQIndex += 1;
+          renderCurrentGameQuestion();
+        } else {
+          // Completed all 5 questions in the round!
+          if (state.difficulty === 'easy') state.completedEasy += 1;
+          if (state.difficulty === 'medium') state.completedMedium += 1;
+          if (state.difficulty === 'hard') state.completedHard += 1;
+          saveProgress();
+          playChime('celebrate');
+
+          const modal = document.getElementById('celebrationModal');
+          const titleEl = document.getElementById('modalTitleText');
+          const descEl = document.getElementById('modalDescText');
+          const diffName = state.difficulty === 'easy' ? '簡單等級' : state.difficulty === 'medium' ? '中等等級' : '困難等級';
+
+          if (titleEl) titleEl.textContent = `🎉 恭喜完成「${diffName}」挑戰！`;
+          if (descEl) descEl.textContent = `你在這輪答對了 ${state.roundScore} 題，目前總共累積 ${state.stars} 顆星星！`;
+          if (modal) modal.classList.add('open');
+          speakText(`恭喜你完成${diffName}挑戰！獲得滿滿的星星！`);
+        }
+      }
+
+      // ==========================================
+      // 7. Sandbox & Rewards Rendering
+      // ==========================================
+      function updateSandboxRoutineText(h, m) {
+        const timeEl = document.getElementById('sandboxTimeChinese');
+        const descEl = document.getElementById('sandboxRoutineDesc');
+        const emojiEl = document.getElementById('sandboxRoutineEmoji');
+        if (!timeEl || !descEl || !emojiEl) return;
+
+        timeEl.textContent = `現在時鐘是：${formatTimeSpoken(h, m)}`;
+
+        // Friendly kindergarten schedule stories
+        const routines = {
+          1: { emoji: '🧸', text: '1點鐘：午休安靜時間，抱著小熊乖乖睡午覺～' },
+          2: { emoji: '🌤️', text: '2點鐘：伸個懶腰起床囉，準備摺小棉被！' },
+          3: { emoji: '🍎', text: '3點鐘：美味點心時間，吃水果喝牛奶補充體力！' },
+          4: { emoji: '🛝', text: '4點鐘：放學時間到，背好書包跟老師說再見！' },
+          5: { emoji: '🚲', text: '5點鐘：去公園騎腳踏車、溜滑梯運動一下！' },
+          6: { emoji: '🍲', text: '6點鐘：全家人一起吃香噴噴的晚餐囉！' },
+          7: { emoji: '🌅', text: '7點鐘：早安起床刷刷牙，或是晚上洗香噴噴的澡！' },
+          8: { emoji: '📚', text: '8點鐘：親子共讀聽床邊故事的溫馨時光！' },
+          9: { emoji: '🎨', text: '9點鐘：幼兒園早會唱歌跳舞、畫畫做勞作！' },
+          10: { emoji: '🧩', text: '10點鐘：角落遊戲時間，跟好朋友一起拼積木！' },
+          11: { emoji: '🧼', text: '11點鐘：收拾玩具洗洗手，準備吃營養午餐囉！' },
+          12: { emoji: '🍱', text: '12點鐘：大口吃飯菜，長高高變強壯！' }
+        };
+
+        const info = routines[h] || routines[12];
+        emojiEl.textContent = info.emoji;
+        descEl.textContent = info.text;
+      }
+
+      function renderStickersGrid() {
+        const grid = document.getElementById('stickerCollectionGrid');
+        if (!grid) return;
+
+        grid.innerHTML = STICKER_CATALOG.map((item) => {
+          const unlocked = item.checkUnlock(state);
+          return `
+            <div class="sticker-card ${unlocked ? 'unlocked' : ''}">
+              <div class="sticker-emoji">${item.emoji}</div>
+              <div style="font-weight:900; font-size:1.05rem; color:${unlocked ? '#B45309' : '#64748B'};">
+                ${item.title}
+              </div>
+              <div style="font-size:0.82rem; font-weight:700; color:var(--text-muted); margin-top:4px;">
+                ${item.desc}
+              </div>
+              <div style="margin-top:8px; font-size:0.78rem; font-weight:900; padding:3px 8px; border-radius:999px; display:inline-block; background:${unlocked ? '#FEF08A' : '#E2E8F0'}; color:${unlocked ? '#854D0E' : '#64748B'};">
+                ${unlocked ? '✅ 已解鎖獲得！' : '🔒 尚未解鎖'}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // ==========================================
+      // 8. Navigation & UI Event Listeners
+      // ==========================================
+      function switchMainTab(target) {
+        stopClockAnimation();
+        state.activeTab = target;
+
+        const tabMap = {
+          learn: { btn: 'tabBtnLearn', cls: 'active-learn', view: 'viewLearn' },
+          game: { btn: 'tabBtnGame', cls: 'active-game', view: 'viewGame' },
+          sandbox: { btn: 'tabBtnSandbox', cls: 'active-sandbox', view: 'viewSandbox' },
+          rewards: { btn: 'tabBtnRewards', cls: 'active-rewards', view: 'viewRewards' }
+        };
+
+        Object.keys(tabMap).forEach((k) => {
+          const info = tabMap[k];
+          const b = document.getElementById(info.btn);
+          const v = document.getElementById(info.view);
+          if (b) b.classList.toggle(info.cls, k === target);
+          if (v) v.classList.toggle('active', k === target);
+        });
+
+        const clockWorkspace = document.getElementById('clockWorkspace');
+        if (target === 'rewards') {
+          clockWorkspace.style.display = 'none';
+          renderStickersGrid();
+        } else {
+          clockWorkspace.style.display = 'grid';
+        }
+
+        if (target === 'learn') {
+          state.showDigital = true;
+          state.showOuterMinutes = true;
+          state.showHourZone = true;
+          syncVisualAidButtons();
+          renderClockState();
+        } else if (target === 'game') {
+          startNewGameRound();
+        } else if (target === 'sandbox') {
+          state.showDigital = true;
+          state.showOuterMinutes = true;
+          state.showHourZone = true;
+          syncVisualAidButtons();
+          renderClockState();
+        }
+      }
+
+      function syncVisualAidButtons() {
+        const bOuter = document.getElementById('toggleOuterMinutes');
+        const bZone = document.getElementById('toggleHourZone');
+        const bDig = document.getElementById('toggleDigitalShow');
+
+        if (bOuter) {
+          bOuter.classList.toggle('on', state.showOuterMinutes);
+          bOuter.textContent = `🔢 外圈分鐘小幫手：${state.showOuterMinutes ? '開' : '關'}`;
+        }
+        if (bZone) {
+          bZone.classList.toggle('on', state.showHourZone);
+          bZone.textContent = `🍕 時針房間色塊：${state.showHourZone ? '開' : '關'}`;
+        }
+        if (bDig) {
+          bDig.classList.toggle('on', state.showDigital);
+          bDig.textContent = `📟 電子鐘顯示：${state.showDigital ? '開' : '關'}`;
+        }
+      }
+
+      function bindAllEvents() {
+        // Header Voice & Sound Toggles
+        document.getElementById('btnToggleVoice').addEventListener('click', function () {
+          state.voiceEnabled = !state.voiceEnabled;
+          this.classList.toggle('off', !state.voiceEnabled);
+          document.getElementById('voiceIcon').textContent = state.voiceEnabled ? '🗣️' : '🔇';
+          document.getElementById('voiceLabel').textContent = state.voiceEnabled ? '語音開' : '語音關';
+          if (state.voiceEnabled) speakText('語音朗讀已開啟');
+        });
+
+        document.getElementById('btnToggleSound').addEventListener('click', function () {
+          state.soundEnabled = !state.soundEnabled;
+          this.classList.toggle('off', !state.soundEnabled);
+          document.getElementById('soundIcon').textContent = state.soundEnabled ? '🔊' : '🔈';
+          document.getElementById('soundLabel').textContent = state.soundEnabled ? '音效開' : '音效關';
+          if (state.soundEnabled) playTickSound(true);
+        });
+
+        // Main Nav Tabs
+        ['tabBtnLearn', 'tabBtnGame', 'tabBtnSandbox', 'tabBtnRewards'].forEach((id) => {
+          const btn = document.getElementById(id);
+          btn.addEventListener('click', () => switchMainTab(btn.getAttribute('data-target')));
+        });
+
+        // Speak current clock button
+        document.getElementById('btnSpeakCurrentClock').addEventListener('click', () => {
+          const text = `現在時鐘上是 ${formatTimeSpoken(state.hours, state.minutes)}。紅短針指著 ${state.hours} 點的方向，藍長針在 ${state.minutes} 分的位置。`;
+          speakText(text);
+        });
+
+        // Visual Aid Toggles
+        document.getElementById('toggleOuterMinutes').addEventListener('click', () => {
+          state.showOuterMinutes = !state.showOuterMinutes;
+          syncVisualAidButtons();
+          renderClockState();
+        });
+
+        document.getElementById('toggleHourZone').addEventListener('click', () => {
+          state.showHourZone = !state.showHourZone;
+          syncVisualAidButtons();
+          renderClockState();
+        });
+
+        document.getElementById('toggleDigitalShow').addEventListener('click', () => {
+          state.showDigital = !state.showDigital;
+          syncVisualAidButtons();
+          renderClockState();
+        });
+
+        // Lesson Sub-steps
+        document.getElementById('lessonTab1').addEventListener('click', () => switchLessonStep(1));
+        document.getElementById('lessonTab2').addEventListener('click', () => switchLessonStep(2));
+        document.getElementById('lessonTab3').addEventListener('click', () => switchLessonStep(3));
+
+        // Lesson Step 1 Cards
+        document.getElementById('cardFocusHour').addEventListener('click', () => {
+          state.learnedBothHands = true;
+          saveProgress();
+          pulseHandElement('hourHandGroup');
+          speakText('我是紅色的短針，也叫時針！我走得像烏龜一樣慢，專門指著大數字一到十二，告訴你現在是幾點鐘！');
+        });
+
+        document.getElementById('cardFocusMin').addEventListener('click', () => {
+          state.learnedBothHands = true;
+          saveProgress();
+          pulseHandElement('minuteHandGroup');
+          speakText('我是藍色的長針，也叫分針！我跑得像兔子一樣快，每走一大格是五分鐘，告訴你現在是幾分！');
+        });
+
+        document.getElementById('btnSingRhyme').addEventListener('click', () => {
+          speakText('短短胖胖是時針，一步一步看幾點；長長瘦瘦是分針，五分一數看幾分！');
+        });
+
+        document.getElementById('btnGoStep2').addEventListener('click', () => switchLessonStep(2));
+
+        // Lesson Step 2 Animations
+        document.getElementById('btnAnimateOneHour').addEventListener('click', () => {
+          speakText('看！藍色長針跑完一圈六十分鐘，紅色短針剛好往前走了一小時！');
+          animateMinutesProgress(60, '跑完一圈囉！現在多了一小時！');
+        });
+
+        document.getElementById('btnAnimateHalfHour').addEventListener('click', () => {
+          speakText('藍色長針走半圈三十分鐘，紅色短針也走到兩個數字的正中間！');
+          animateMinutesProgress(30, '走了三十分鐘，這就是半點喔！');
+        });
+
+        document.getElementById('btnDemo330').addEventListener('click', () => {
+          stopClockAnimation();
+          setClockTime(3, 30, true);
+          speakText('三點三十分的時候，紅短針在三和四的中間，還沒到四點，所以是三點半！');
+        });
+
+        document.getElementById('btnDemo830').addEventListener('click', () => {
+          stopClockAnimation();
+          setClockTime(8, 30, true);
+          speakText('八點三十分的時候，紅短針在八和九的中間，剛走過八，所以是八點半！');
+        });
+
+        // Lesson Step 3 Magic Demos
+        document.getElementById('btnMagicOclock').addEventListener('click', () => {
+          setClockTime(7, 0, true);
+          speakText('魔法一：藍長針指在十二，紅短針指在七，就是七點整！');
+        });
+
+        document.getElementById('btnMagicHalf').addEventListener('click', () => {
+          setClockTime(4, 30, true);
+          speakText('魔法二：藍長針指在六是三十分，紅短針在四和五中間，要唸較小的數字四，所以是四點三十分！');
+        });
+
+        document.getElementById('btnMagicFiveCount').addEventListener('click', () => {
+          state.showOuterMinutes = true;
+          syncVisualAidButtons();
+          setClockTime(10, 20, true);
+          speakText('魔法三：五分一數，五、十、十五、二十！藍長針指在四就是二十分，現在是十點二十分！');
+        });
+
+        document.getElementById('btnStartGameFromLearn').addEventListener('click', () => {
+          switchMainTab('game');
+        });
+
+        // Game Difficulty Buttons
+        const diffBtns = [
+          { id: 'diffBtnEasy', diff: 'easy', cls: 'active-easy' },
+          { id: 'diffBtnMedium', diff: 'medium', cls: 'active-medium' },
+          { id: 'diffBtnHard', diff: 'hard', cls: 'active-hard' }
+        ];
+
+        diffBtns.forEach((item) => {
+          document.getElementById(item.id).addEventListener('click', () => {
+            state.difficulty = item.diff;
+            diffBtns.forEach((b) => {
+              document.getElementById(b.id).classList.toggle(b.cls, b.diff === item.diff);
+            });
+            startNewGameRound();
+          });
+        });
+
+        // Game Question Mode Filter (Mixed / Read / Set)
+        const modeFilterBtns = ['modeFilterAll', 'modeFilterRead', 'modeFilterSet'];
+        modeFilterBtns.forEach((id) => {
+          document.getElementById(id).addEventListener('click', function () {
+            state.questionModeFilter = this.getAttribute('data-qmode');
+            modeFilterBtns.forEach((bid) => {
+              document.getElementById(bid).classList.toggle('on', bid === id);
+            });
+            startNewGameRound();
+          });
+        });
+
+        // Game Controls for "Set the Clock"
+        document.getElementById('gameHourMinus').addEventListener('click', () => addMinutesToClock(-60));
+        document.getElementById('gameHourPlus').addEventListener('click', () => addMinutesToClock(60));
+        document.getElementById('gameMinMinus5').addEventListener('click', () => addMinutesToClock(-5));
+        document.getElementById('gameMinPlus5').addEventListener('click', () => addMinutesToClock(5));
+        document.getElementById('gameMinPlus30').addEventListener('click', () => addMinutesToClock(30));
+
+        document.getElementById('btnSubmitClockSet').addEventListener('click', handleCheckClockSetAnswer);
+        document.getElementById('btnNextQuestion').addEventListener('click', advanceToNextQuestion);
+
+        document.getElementById('btnRepeatQuestion').addEventListener('click', () => {
+          const q = state.questions[state.currentQIndex];
+          if (q) speakText(q.prompt);
+        });
+
+        document.getElementById('btnShowHint').addEventListener('click', () => {
+          const q = state.questions[state.currentQIndex];
+          if (!q) return;
+          state.showOuterMinutes = true;
+          state.showHourZone = true;
+          syncVisualAidButtons();
+          renderClockState();
+          const subHintEl = document.getElementById('questionSubHint');
+          if (subHintEl) subHintEl.textContent = `💡 提示：${q.hint}`;
+          speakText(q.hint);
+        });
+
+        document.getElementById('btnNewRound').addEventListener('click', startNewGameRound);
+
+        // Celebration Modal Buttons
+        document.getElementById('btnModalPlayAgain').addEventListener('click', () => {
+          document.getElementById('celebrationModal').classList.remove('open');
+          startNewGameRound();
+        });
+
+        document.getElementById('btnModalNextDiff').addEventListener('click', () => {
+          document.getElementById('celebrationModal').classList.remove('open');
+          if (state.difficulty === 'easy') {
+            document.getElementById('diffBtnMedium').click();
+          } else if (state.difficulty === 'medium') {
+            document.getElementById('diffBtnHard').click();
+          } else {
+            startNewGameRound();
+          }
+        });
+
+        // Sandbox Dial Buttons
+        document.getElementById('sbHourMinus1').addEventListener('click', () => addMinutesToClock(-60));
+        document.getElementById('sbHourPlus1').addEventListener('click', () => addMinutesToClock(60));
+        document.getElementById('sbMinMinus5').addEventListener('click', () => addMinutesToClock(-5));
+        document.getElementById('sbMinPlus1').addEventListener('click', () => addMinutesToClock(1));
+        document.getElementById('sbMinPlus5').addEventListener('click', () => addMinutesToClock(5));
+        document.getElementById('sbMinPlus15').addEventListener('click', () => addMinutesToClock(15));
+        document.getElementById('sbMinPlus30').addEventListener('click', () => addMinutesToClock(30));
+
+        document.querySelectorAll('.sb-preset').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const h = Number(btn.getAttribute('data-h'));
+            const m = Number(btn.getAttribute('data-m'));
+            setClockTime(h, m, true);
+            speakText(`${formatTimeSpoken(h, m)}，${document.getElementById('sandboxRoutineDesc').textContent}`);
+          });
+        });
+
+        document.getElementById('btnSandboxRandom').addEventListener('click', () => {
+          const rh = randInt(1, 12);
+          const rm = randInt(0, 11) * 5;
+          state.showDigital = false;
+          syncVisualAidButtons();
+          setClockTime(rh, rm, true);
+          speakText('我已經把電子鐘遮起來囉！猜猜看現在時鐘上是幾點幾分？');
+        });
+
+        document.getElementById('btnSandboxRealNow').addEventListener('click', () => {
+          const now = new Date();
+          let h = now.getHours() % 12;
+          if (h === 0) h = 12;
+          const m = now.getMinutes();
+          state.showDigital = true;
+          syncVisualAidButtons();
+          setClockTime(h, m, true);
+          speakText(`現在真實的時間是 ${formatTimeSpoken(h, m)}`);
+        });
+
+        // Reset Progress Modal
+        document.getElementById('btnOpenResetModal').addEventListener('click', () => {
+          document.getElementById('resetConfirmModal').classList.add('open');
+        });
+
+        document.getElementById('btnCancelReset').addEventListener('click', () => {
+          document.getElementById('resetConfirmModal').classList.remove('open');
+        });
+
+        document.getElementById('btnConfirmReset').addEventListener('click', () => {
+          state.stars = 0;
+          state.completedEasy = 0;
+          state.completedMedium = 0;
+          state.completedHard = 0;
+          state.learnedBothHands = false;
+          saveProgress();
+          renderStickersGrid();
+          document.getElementById('resetConfirmModal').classList.remove('open');
+        });
+      }
+
+      // ==========================================
+      // 9. Initialize App on Load
+      // ==========================================
+      window.addEventListener('DOMContentLoaded', () => {
+        loadProgress();
+        updateStarHeader();
+        initClockFaceSvg();
+        setupClockDragInteractions();
+        bindAllEvents();
+        syncVisualAidButtons();
+        renderClockState();
+      });
+    })();
+  </script>
+</body>
+</html>
